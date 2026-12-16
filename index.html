@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIT 实战用法合集 · 4 个自己摸索出来的用法</title>
+<style>
+  :root {
+    --bg: #f5f2ea;
+    --paper: #fffdf8;
+    --ink: #20242a;
+    --muted: #6b7280;
+    --line: #e5dfd3;
+    --teal: #0f766e;
+    --teal-soft: #e3f3f0;
+    --amber: #b45309;
+    --amber-soft: #fdf0dc;
+    --blue: #1d4ed8;
+    --blue-soft: #e8efff;
+    --purple: #6d28d9;
+    --purple-soft: #f0e9ff;
+    --radius: 18px;
+    --font: "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 12% -8%, rgba(15,118,110,.10), transparent 60%),
+      radial-gradient(760px 380px at 92% 4%, rgba(180,83,9,.09), transparent 60%),
+      var(--bg);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 44px 22px 72px; }
+
+  /* ---------- Header ---------- */
+  header.hero { padding: 8px 4px 22px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; letter-spacing: .08em;
+    color: var(--teal); background: var(--teal-soft);
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+  h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.25; margin: 16px 0 10px; letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: var(--teal); }
+  .lead { font-size: 16px; color: var(--muted); max-width: 720px; margin: 0; }
+
+  /* ---------- Overview grid ---------- */
+  .overview {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin: 26px 0 34px;
+  }
+  .overview a {
+    display: flex; flex-direction: column; gap: 4px;
+    text-decoration: none; color: inherit;
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px 15px;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .overview a:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(32,36,42,.08); border-color: #cfc7b8; }
+  .overview .ov-num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .overview .ov-title { font-weight: 700; font-size: 15px; }
+  .overview .ov-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ---------- Usage card ---------- */
+  .usage {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 28px 30px 30px;
+    margin-bottom: 26px; scroll-margin-top: 20px;
+    box-shadow: 0 2px 10px rgba(32,36,42,.04);
+  }
+  .usage-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+  .num {
+    flex: none; width: 46px; height: 46px; border-radius: 13px;
+    display: grid; place-items: center; font-family: var(--mono);
+    font-size: 20px; font-weight: 700; color: #fff;
+    background: linear-gradient(145deg, var(--teal), #14948a);
+    box-shadow: 0 6px 14px rgba(15,118,110,.25);
+  }
+  .usage[data-theme="amber"] .num { background: linear-gradient(145deg, #c2610b, #e08a2e); box-shadow: 0 6px 14px rgba(180,83,9,.25); }
+  .usage[data-theme="blue"] .num { background: linear-gradient(145deg, #1e40af, #3b6ae1); box-shadow: 0 6px 14px rgba(29,78,216,.25); }
+  .usage[data-theme="purple"] .num { background: linear-gradient(145deg, #5b21b6, #8b5cf6); box-shadow: 0 6px 14px rgba(109,40,217,.25); }
+  .usage-head h2 { font-size: 22px; margin: 0; line-height: 1.35; }
+  .tag {
+    display: inline-block; margin-left: 8px; vertical-align: 3px;
+    font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px;
+    color: var(--teal); background: var(--teal-soft);
+  }
+  .usage[data-theme="amber"] .tag { color: var(--amber); background: var(--amber-soft); }
+  .usage[data-theme="blue"] .tag { color: var(--blue); background: var(--blue-soft); }
+  .usage[data-theme="purple"] .tag { color: var(--purple); background: var(--purple-soft); }
+  .summary { margin: 2px 0 0; color: var(--muted); font-size: 15.5px; }
+
+  .cols { display: grid; grid-template-columns: 1.08fr .92fr; gap: 24px; margin-top: 20px; align-items: start; }
+  .block { margin-bottom: 18px; }
+  .block:last-child { margin-bottom: 0; }
+  .label {
+    font-size: 12px; font-weight: 700; letter-spacing: .1em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .scenario { margin: 0; font-size: 15px; }
+  .scenario + .scenario { margin-top: 6px; }
+  .scenario b { font-weight: 600; }
+
+  /* Prompt / chat bubble */
+  .bubble {
+    position: relative; background: #f0f8f7; border: 1px solid #cfe7e3;
+    border-radius: 4px 16px 16px 16px; padding: 14px 16px 14px 18px;
+  }
+  .usage[data-theme="amber"] .bubble { background: #fdf6ea; border-color: #f2dfbf; }
+  .usage[data-theme="blue"] .bubble { background: #f1f5ff; border-color: #d5e0fb; }
+  .usage[data-theme="purple"] .bubble { background: #f6f2ff; border-color: #e3d7fb; }
+  .bubble + .bubble { margin-top: 10px; }
+  .bubble .who {
+    font-size: 12px; font-weight: 700; color: var(--teal);
+    margin-bottom: 4px; display: flex; align-items: center; gap: 6px;
+  }
+  .usage[data-theme="amber"] .bubble .who { color: var(--amber); }
+  .usage[data-theme="blue"] .bubble .who { color: var(--blue); }
+  .usage[data-theme="purple"] .bubble .who { color: var(--purple); }
+  .prompt-text { margin: 0; font-size: 15px; line-height: 1.75; white-space: pre-line; }
+  .copy-btn {
+    margin-top: 10px; border: 1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.75);
+    color: var(--ink); font-family: var(--font); font-size: 12.5px; font-weight: 600;
+    padding: 4px 11px; border-radius: 8px; cursor: pointer; transition: background .15s ease;
+  }
+  .copy-btn:hover { background: #fff; }
+  .copy-btn.copied { color: var(--teal); border-color: var(--teal); }
+
+  /* Flow diagram */
+  .flow-panel {
+    background: #faf8f3; border: 1px dashed #d8d0bf; border-radius: 14px; padding: 16px;
+  }
+  .flow-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); margin-bottom: 12px; }
+  .flow { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: flex; align-items: center; gap: 10px;
+    background: #fff; border: 1px solid var(--line); border-radius: 11px;
+    padding: 9px 12px; font-size: 14px; line-height: 1.5;
+  }
+  .step .dot {
+    flex: none; width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    background: var(--teal-soft); color: var(--teal); font-family: var(--mono);
+  }
+  .usage[data-theme="amber"] .step .dot { background: var(--amber-soft); color: var(--amber); }
+  .usage[data-theme="blue"] .step .dot { background: var(--blue-soft); color: var(--blue); }
+  .usage[data-theme="purple"] .step .dot { background: var(--purple-soft); color: var(--purple); }
+  .arrow { text-align: center; color: #b7ad99; font-size: 15px; line-height: 1.3; padding: 2px 0; }
+
+  .outcomes { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 2px; }
+  .outcome { border-radius: 11px; padding: 10px 11px; font-size: 13.5px; line-height: 1.55; border: 1px solid; }
+  .outcome b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .outcome.good { background: #e9f6f2; border-color: #b9e0d5; color: #0b5d55; }
+  .outcome.alert { background: #fff1e6; border-color: #f4cfa8; color: #9a3d06; }
+  .outcome .k { font-family: var(--mono); font-size: 12px; font-weight: 700; }
+
+  .loop-note {
+    margin-top: 10px; font-size: 13px; color: var(--purple);
+    background: var(--purple-soft); border-radius: 9px; padding: 7px 10px; text-align: center; font-weight: 600;
+  }
+
+  .points { list-style: none; padding: 0; margin: 0; }
+  .points li { position: relative; padding-left: 20px; font-size: 14px; color: #374151; }
+  .points li + li { margin-top: 5px; }
+  .points li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--teal); font-weight: 700; font-size: 13px; }
+  .usage[data-theme="amber"] .points li::before { color: var(--amber); }
+  .usage[data-theme="blue"] .points li::before { color: var(--blue); }
+  .usage[data-theme="purple"] .points li::before { color: var(--purple); }
+
+  /* ---------- Closing principles ---------- */
+  .principles {
+    margin-top: 34px; background: #21302e; color: #f2f7f5;
+    border-radius: var(--radius); padding: 26px 30px;
+  }
+  .principles h2 { margin: 0 0 14px; font-size: 19px; }
+  .principles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .principle { background: rgba(255,255,255,.07); border-radius: 12px; padding: 13px 15px; }
+  .principle b { display: block; font-size: 14.5px; margin-bottom: 3px; color: #9ee6d8; }
+  .principle span { font-size: 13.5px; color: #d5e2de; line-height: 1.6; }
+
+  footer { margin-top: 26px; color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.8; }
+
+  @media (max-width: 860px) {
+    .overview { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+    .principles-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 28px 14px 48px; }
+    .usage { padding: 20px 16px 22px; }
+    .overview { grid-template-columns: 1fr; }
+    .outcomes { grid-template-columns: 1fr; }
+    .usage-head h2 { font-size: 19px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .overview, .copy-btn { display: none; }
+    .usage { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">AIT 实战用法 · 个人摸索笔记</span>
+    <h1>我把 AIT 用顺手后，<br>最想分享的 <em>4 个用法</em></h1>
+    <p class="lead">这些不是官网上的功能列表，而是我在日常使用里慢慢摸索出来的做法。每个用法都配了真实场景和可以直接照着说的提示词。</p>
+  </header>
+
+  <nav class="overview" aria-label="用法速览">
+    <a href="#u1">
+      <span class="ov-num">01</span>
+      <span class="ov-title">定时检查，正常就自关</span>
+      <span class="ov-desc">没事不打扰，有事才通知</span>
+    </a>
+    <a href="#u2">
+      <span class="ov-num">02</span>
+      <span class="ov-title">分支一个新 Agent</span>
+      <span class="ov-desc">上下文太长 / 想换更强的</span>
+    </a>
+    <a href="#u3">
+      <span class="ov-num">03</span>
+      <span class="ov-title">双 Agent 互审</span>
+      <span class="ov-desc">一个干活，一个挑刺</span>
+    </a>
+    <a href="#u4">
+      <span class="ov-num">04</span>
+      <span class="ov-title">定时续跑</span>
+      <span class="ov-desc">到点回到原 Agent 继续</span>
+    </a>
+  </nav>
+
+  <!-- 用法 1 -->
+  <section class="usage" id="u1" data-theme="teal">
+    <div class="usage-head">
+      <div class="num">01</div>
+      <div>
+        <h2>定时检查，正常就自己关掉 <span class="tag">计划任务</span></h2>
+        <p class="summary">让 AIT 每天定点巡检；一切正常就悄悄收工，只有出问题才通知你处理。</p>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="block">
+          <div class="label">场景</div>
+          <p class="scenario">每天早上 9 点检查一下家庭网络是否正常。不想每天收到「一切正常」的打扰，只希望有异常时再叫你。</p>
+        </div>
+        <div class="block">
+          <div class="label">你可以这样说</div>
+          <div class="bubble">
+            <div class="who">对着当前 Agent 说</div>
+            <p class="prompt-text">帮我创建一个计划：每天早上 9 点检查一下家庭网络是否正常。
+如果一切正常，就把这个计划结束掉，不用通知我；
+如果有异常、需要我确认或处理，再保留任务并通知我。</p>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+        </div>
+        <div class="block">
+          <div class="label">关键点</div>
+          <ul class="points">
+            <li>把「正常时怎么办」写进提示词：「结束计划、不用通知」。</li>
+            <li>把「异常时才通知」也说明白，避免每天被刷屏。</li>
+            <li>只有需要你确认或处理的异常，才留下来并提醒你。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flow-panel">
+        <div class="flow-title">发生了什么</div>
+        <div class="flow">
+          <div class="step"><span class="dot">1</span><span>你用一句话创建计划</span></div>
+          <div class="arrow">↓</div>
+          <div class="step"><span class="dot">2</span><span>每天早上 9:00 自动执行检查</span></div>
+          <div class="arrow">↓</div>
+          <div class="outcomes">
+            <div class="outcome good">
+              <b>✓ 一切正常</b>
+              计划自动结束<br>不通知、不打扰
+            </div>
+            <div class="outcome alert">
+              <b>! 发现异常</b>
+              保留任务等你确认<br>并通知你
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 用法 2 -->
+  <section class="usage" id="u2" data-theme="amber">
+    <div class="usage-head">
+      <div class="num">02</div>
+      <div>
+        <h2>分支：给上下文减负，或换更强的 Agent <span class="tag">分支</span></h2>
+        <p class="summary">讨论太长或已经聊清楚时，从当前讨论分出一个新 Agent，带着已有背景继续。</p>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="block">
+          <div class="label">场景</div>
+          <p class="scenario"><b>A. 上下文太长了：</b>聊了很久，当前 Agent 的上下文越来越重。</p>
+          <p class="scenario"><b>B. 想换更强的 Agent：</b>当前讨论已经满意，想换另一个更高级的 Agent 接着处理。</p>
+        </div>
+        <div class="block">
+          <div class="label">你可以这样说</div>
+          <div class="bubble">
+            <div class="who">场景 A · 上下文太多</div>
+            <p class="prompt-text">现在上下文有点太多了。请用分支创建一个新的 Agent，基于当前讨论继续处理这件事。</p>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="bubble">
+            <div class="who">场景 B · 想换更强的 Agent</div>
+            <p class="prompt-text">当前讨论我满意了。请用分支创建一个新的 Agent，换一个更高级的 Agent 接着处理后面的部分。</p>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+        </div>
+        <div class="block">
+          <div class="label">关键点</div>
+          <ul class="points">
+            <li>分支不是从零重开：新 Agent 能接着已有讨论往下做。</li>
+            <li>既适合「减负」，也适合「升级模型 / 换 Agent」。</li>
+            <li>原对话还保留着，需要回看时随时能找。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flow-panel">
+        <div class="flow-title">发生了什么</div>
+        <div class="flow">
+          <div class="step"><span class="dot">1</span><span>当前讨论（上下文变长或已收敛）</span></div>
+          <div class="arrow">↓ 分支</div>
+          <div class="step"><span class="dot">2</span><span>新建一个 Agent，继承讨论背景与结论</span></div>
+          <div class="arrow">↓</div>
+          <div class="step"><span class="dot">3</span><span>继续处理剩余任务（可换更强模型）</span></div>
+          <div class="arrow">↓</div>
+          <div class="step"><span class="dot">✓</span><span>原讨论保留，新会话更轻、更专注</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 用法 3 -->
+  <section class="usage" id="u3" data-theme="blue">
+    <div class="usage-head">
+      <div class="num">03</div>
+      <div>
+        <h2>双 Agent 互审：一个干活，一个挑刺 <span class="tag">多 Agent 协作</span></h2>
+        <p class="summary">对正在做事的 Agent 不放心？另开一个 Agent，把原 Agent 的 ID 贴给它审核方案，审过才走下一步。</p>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="block">
+          <div class="label">场景</div>
+          <p class="scenario">原 Agent 已经在做事了，但你对它的方案不满意；或者这个方案很关键，想多一双眼睛把关。</p>
+        </div>
+        <div class="block">
+          <div class="label">你可以这样说</div>
+          <div class="bubble">
+            <div class="who">新开一个审核 Agent，对它说</div>
+            <p class="prompt-text">请查看 Agent &lt;原 Agent 的 ID&gt; 正在做的事情和它的方案，
+审核这个方案并给它提意见，直到方案审核通过，才能进行下一步。</p>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+        </div>
+        <div class="block">
+          <div class="label">关键点</div>
+          <ul class="points">
+            <li>把原 Agent 的 ID 贴给新 Agent，它就能找到对方的方案。</li>
+            <li>可以多轮往返：提意见 → 修改 → 再审核，直到通过。</li>
+            <li>执行与审核分开，相当于自带一个「审核员」。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flow-panel">
+        <div class="flow-title">发生了什么</div>
+        <div class="flow">
+          <div class="step"><span class="dot">A</span><span>执行 Agent：正在做事 / 出了方案</span></div>
+          <div class="arrow">↓ 贴 ID 给审核 Agent</div>
+          <div class="step"><span class="dot">B</span><span>审核 Agent：读取方案、提出意见</span></div>
+          <div class="arrow">↓ 修改后复审</div>
+          <div class="step"><span class="dot">✓</span><span>审核通过 → 才进入下一步</span></div>
+        </div>
+        <div class="loop-note">未通过 ↺ 继续修改再审，直到通过</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 用法 4 -->
+  <section class="usage" id="u4" data-theme="purple">
+    <div class="usage-head">
+      <div class="num">04</div>
+      <div>
+        <h2>定时续跑：明天到点，接着当前 Agent 干 <span class="tag">计划任务</span></h2>
+        <p class="summary">今天做不完、要等明天回复？定个时间，让当前 Agent 到点自动回来继续，不用自己记。</p>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="block">
+          <div class="label">场景</div>
+          <p class="scenario">手头的任务要等明天有人回复才能继续，或者今天先停在这里，明天同一时间再接着做。</p>
+        </div>
+        <div class="block">
+          <div class="label">你可以这样说</div>
+          <div class="bubble">
+            <div class="who">对着当前 Agent 说</div>
+            <p class="prompt-text">帮我创建一个计划：明天早上 9 点，从当前这个 Agent 继续处理这件事。</p>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+        </div>
+        <div class="block">
+          <div class="label">关键点</div>
+          <ul class="points">
+            <li>到点会自动回到当前 Agent 的上下文继续，不用从头交代。</li>
+            <li>你不用自己记着这件事，时间到了它自己接着做。</li>
+            <li>和第 01 条不同：01 是定时新建检查、正常就收工；这条是定时唤醒原来的 Agent 续跑。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flow-panel">
+        <div class="flow-title">发生了什么</div>
+        <div class="flow">
+          <div class="step"><span class="dot">1</span><span>当前 Agent 暂停（等回复 / 今天先停）</span></div>
+          <div class="arrow">↓</div>
+          <div class="step"><span class="dot">2</span><span>创建计划：明天早上 9:00 续跑</span></div>
+          <div class="arrow">↓ 到点自动触发</div>
+          <div class="step"><span class="dot">3</span><span>唤醒同一个 Agent，带着原上下文继续处理</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="principles">
+    <h2>背后的三个小原则</h2>
+    <div class="principles-grid">
+      <div class="principle">
+        <b>规则写进提示词</b>
+        <span>别只说做什么，也说清「什么情况该停、什么情况才通知」。</span>
+      </div>
+      <div class="principle">
+        <b>上下文要保鲜</b>
+        <span>太长就分支，想升级也分支，让新 Agent 轻装上阵。</span>
+      </div>
+      <div class="principle">
+        <b>让 Agent 互相制衡</b>
+        <span>一个执行、一个审核，关键步骤审过再往下走。</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>整理自个人日常使用经验，并非 AIT 官方文档；不同版本的界面与按钮可能略有差异，核心是提示词里的思路。</p>
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var bubble = btn.closest('.bubble');
+      var text = bubble.querySelector('.prompt-text').innerText;
+      function done() {
+        var old = btn.textContent;
+        btn.textContent = '已复制';
+        btn.classList.add('copied');
+        setTimeout(function () { btn.textContent = old; btn.classList.remove('copied'); }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+</script>
+</body>
+</html>
