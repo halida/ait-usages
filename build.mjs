@@ -1,0 +1,324 @@
+import { readFileSync, writeFileSync } from "node:fs";
+
+const usages = JSON.parse(readFileSync(new URL("./usages.json", import.meta.url), "utf8"));
+
+const categories = {
+  all: "全部",
+  plan: "计划与续跑",
+  agent: "上下文与多 Agent",
+  code: "工作区与代码",
+  connect: "连接与协作",
+};
+
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+const counts = Object.fromEntries(
+  Object.keys(categories).map((k) => [k, k === "all" ? usages.length : usages.filter((u) => u.category === k).length]),
+);
+
+const filters = Object.entries(categories)
+  .map(
+    ([key, label]) =>
+      `<button class="filter-btn${key === "all" ? " active" : ""}" type="button" data-filter="${key}">${label}<span>${counts[key]}</span></button>`,
+  )
+  .join("\n      ");
+
+const cards = usages
+  .map((u, i) => {
+    const num = String(i + 1).padStart(2, "0");
+    const originLabel = u.origin === "user" ? "亲测" : "AI 补充";
+    const flow = u.flow
+      .map((step, idx) => `<li><span class="flow-dot">${idx + 1}</span><span>${esc(step)}</span></li>`)
+      .join("\n            ");
+    const points = u.points.map((p) => `<li>${esc(p)}</li>`).join("\n            ");
+    return `<article class="card" id="${u.id}" data-cat="${u.category}" data-origin="${u.origin}">
+      <div class="card-head">
+        <div class="num">${num}</div>
+        <div class="titles">
+          <h2>${esc(u.title)}</h2>
+          <div class="badges">
+            <span class="tag">${esc(u.tag)}</span>
+            <span class="origin ${u.origin}">${originLabel}</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">${esc(u.summary)}</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">${esc(u.scenario)}</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">${esc(u.prompt)}</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            ${flow}
+        </ol>${u.loop ? `\n        <div class="loop-note">${esc(u.loop)}</div>` : ""}
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            ${points}
+        </ul>
+      </div>
+    </article>`;
+  })
+  .join("\n\n    ");
+
+const html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIT 实战用法合集 · ${usages.length} 个用法</title>
+<style>
+  :root {
+    --bg: #f5f2ea;
+    --paper: #fffdf8;
+    --ink: #20242a;
+    --muted: #6b7280;
+    --line: #e5dfd3;
+    --radius: 18px;
+    --font: "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 12% -8%, rgba(15,118,110,.10), transparent 60%),
+      radial-gradient(760px 380px at 92% 4%, rgba(180,83,9,.09), transparent 60%),
+      var(--bg);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 44px 22px 72px; }
+
+  header.hero { padding: 8px 4px 18px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; letter-spacing: .08em;
+    color: var(--teal, #0f766e); background: #e3f3f0;
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #0f766e; }
+  h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.25; margin: 16px 0 10px; letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: #0f766e; }
+  .lead { font-size: 16px; color: var(--muted); max-width: 780px; margin: 0; }
+
+  .note {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin: 18px 0 20px; padding: 11px 14px;
+    background: #fff8e8; border: 1px solid #f0dfbd; border-radius: 12px;
+    font-size: 13.5px; color: #7c5a1e; line-height: 1.65;
+  }
+  .note b { font-weight: 700; }
+
+  .filter-bar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 12px 0 14px; margin-bottom: 8px;
+    background: linear-gradient(var(--bg) 82%, rgba(245,242,234,0));
+  }
+  .filter-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line); background: var(--paper); color: #374151;
+    font-family: var(--font); font-size: 13.5px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .filter-btn span { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .filter-btn:hover { border-color: #cfc7b8; }
+  .filter-btn.active { background: #20242a; border-color: #20242a; color: #fff; }
+  .filter-btn.active span { color: #cbd5e1; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+
+  .card {
+    --accent: #0f766e; --accent-soft: #e3f3f0;
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 22px 24px 24px;
+    box-shadow: 0 2px 10px rgba(32,36,42,.04);
+    scroll-margin-top: 70px;
+  }
+  .card[data-cat="agent"] { --accent: #b45309; --accent-soft: #fdf0dc; }
+  .card[data-cat="code"] { --accent: #1d4ed8; --accent-soft: #e8efff; }
+  .card[data-cat="connect"] { --accent: #6d28d9; --accent-soft: #f0e9ff; }
+
+  .card-head { display: flex; align-items: flex-start; gap: 13px; }
+  .num {
+    flex: none; width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center; font-family: var(--mono);
+    font-size: 16px; font-weight: 700; color: #fff;
+    background: var(--accent);
+    box-shadow: 0 5px 12px rgba(32,36,42,.16);
+  }
+  .titles { min-width: 0; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 5px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag, .origin {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    padding: 1px 9px; border-radius: 999px; line-height: 1.7;
+  }
+  .tag { color: var(--accent); background: var(--accent-soft); }
+  .origin.user { color: #0b5d55; background: #d3efe8; border: 1px solid #a9dcd1; }
+  .origin.ai { color: #6b7280; background: #f1f0ec; border: 1px solid #e0ddd5; }
+
+  .summary { margin: 12px 0 14px; color: #4b5563; font-size: 14.5px; line-height: 1.65; }
+
+  .blk { margin-top: 13px; }
+  .label {
+    font-size: 11.5px; font-weight: 700; letter-spacing: .1em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 5px;
+  }
+  .scenario { margin: 0; font-size: 14px; line-height: 1.65; color: #374151; white-space: pre-line; }
+
+  .bubble {
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, white);
+    border-radius: 4px 14px 14px 14px; padding: 12px 14px;
+  }
+  .prompt-text { margin: 0; font-size: 14px; line-height: 1.7; white-space: pre-line; }
+  .copy-btn {
+    margin-top: 8px; border: 1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.78);
+    color: var(--ink); font-family: var(--font); font-size: 12px; font-weight: 600;
+    padding: 3px 10px; border-radius: 8px; cursor: pointer; transition: background .15s ease;
+  }
+  .copy-btn:hover { background: #fff; }
+  .copy-btn.copied { color: var(--accent); border-color: var(--accent); }
+
+  .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+  .flow li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; line-height: 1.55; color: #374151; }
+  .flow-dot {
+    flex: none; width: 20px; height: 20px; border-radius: 50%; margin-top: 1px;
+    display: grid; place-items: center; font-family: var(--mono);
+    font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+  }
+  .flow li + li { position: relative; padding-top: 6px; }
+  .flow li + li::before {
+    content: "↓"; position: absolute; left: 5px; top: -9px;
+    color: #bcb39f; font-size: 12px; line-height: 1;
+  }
+  .flow li + li > span:last-child { padding-left: 0; }
+  .loop-note {
+    margin-top: 7px; font-size: 12.5px; color: var(--accent);
+    background: var(--accent-soft); border-radius: 8px; padding: 5px 9px; text-align: center; font-weight: 600;
+  }
+
+  .points { list-style: none; padding: 0; margin: 0; }
+  .points li { position: relative; padding-left: 18px; font-size: 13.5px; color: #374151; line-height: 1.65; }
+  .points li + li { margin-top: 4px; }
+  .points li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 700; font-size: 12px; }
+
+  footer { margin-top: 30px; color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.8; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 28px 14px 48px; }
+    .card { padding: 18px 16px 20px; }
+    .card h2 { font-size: 17px; }
+    .filter-bar { gap: 6px; }
+    .filter-btn { font-size: 12.5px; padding: 5px 10px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .filter-bar, .copy-btn { display: none; }
+    .card { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">AIT 实战用法 · 非官方摸索笔记</span>
+    <h1>把 AIT 用顺手：<em>${usages.length} 个实战用法</em></h1>
+    <p class="lead">每条都配了场景、可以直接照着说的提示词、执行流程和关键点。按下面的分类筛选，挑你需要的那条试起来。</p>
+  </header>
+
+  <div class="note">
+    <span>💡</span>
+    <span><b>说明：</b>编号 01–04 是用户日常实测的用法；05–24 是 AI 根据 AIT 已有能力补充的 20 个点子（标有「AI 补充」），同样实用，欢迎按需取用和验证。</span>
+  </div>
+
+  <nav class="filter-bar" aria-label="按分类筛选">
+      ${filters}
+  </nav>
+
+  <main class="grid" id="grid">
+    ${cards}
+  </main>
+
+  <footer>
+    <p>前 4 条整理自个人日常使用经验，其余 20 条为 AI 补充建议，并非 AIT 官方文档；不同版本的界面与按钮可能略有差异，核心是提示词里的思路。</p>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var f = btn.getAttribute('data-filter');
+        btns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+        cards.forEach(function (card) {
+          var show = f === 'all' || card.getAttribute('data-cat') === f;
+          card.classList.toggle('hidden', !show);
+        });
+      });
+    });
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.closest('.bubble').querySelector('.prompt-text').innerText;
+        function done() {
+          var old = btn.textContent;
+          btn.textContent = '已复制';
+          btn.classList.add('copied');
+          setTimeout(function () { btn.textContent = old; btn.classList.remove('copied'); }, 1600);
+        }
+        function fallback() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>
+`;
+
+writeFileSync(new URL("./index.html", import.meta.url), html);
+console.log(`built index.html with ${usages.length} usages`);

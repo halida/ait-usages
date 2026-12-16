@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AIT 实战用法合集 · 4 个自己摸索出来的用法</title>
+<title>AIT 实战用法合集 · 24 个用法</title>
 <style>
   :root {
     --bg: #f5f2ea;
@@ -11,14 +11,6 @@
     --ink: #20242a;
     --muted: #6b7280;
     --line: #e5dfd3;
-    --teal: #0f766e;
-    --teal-soft: #e3f3f0;
-    --amber: #b45309;
-    --amber-soft: #fdf0dc;
-    --blue: #1d4ed8;
-    --blue-soft: #e8efff;
-    --purple: #6d28d9;
-    --purple-soft: #f0e9ff;
     --radius: 18px;
     --font: "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
     --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
@@ -36,468 +28,1283 @@
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 44px 22px 72px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 44px 22px 72px; }
 
-  /* ---------- Header ---------- */
-  header.hero { padding: 8px 4px 22px; }
+  header.hero { padding: 8px 4px 18px; }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 13px; font-weight: 600; letter-spacing: .08em;
-    color: var(--teal); background: var(--teal-soft);
+    color: var(--teal, #0f766e); background: #e3f3f0;
     padding: 5px 12px; border-radius: 999px;
   }
-  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #0f766e; }
   h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.25; margin: 16px 0 10px; letter-spacing: -.01em; }
-  h1 em { font-style: normal; color: var(--teal); }
-  .lead { font-size: 16px; color: var(--muted); max-width: 720px; margin: 0; }
+  h1 em { font-style: normal; color: #0f766e; }
+  .lead { font-size: 16px; color: var(--muted); max-width: 780px; margin: 0; }
 
-  /* ---------- Overview grid ---------- */
-  .overview {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-    margin: 26px 0 34px;
+  .note {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin: 18px 0 20px; padding: 11px 14px;
+    background: #fff8e8; border: 1px solid #f0dfbd; border-radius: 12px;
+    font-size: 13.5px; color: #7c5a1e; line-height: 1.65;
   }
-  .overview a {
-    display: flex; flex-direction: column; gap: 4px;
-    text-decoration: none; color: inherit;
-    background: var(--paper); border: 1px solid var(--line);
-    border-radius: 14px; padding: 14px 15px;
-    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
-  }
-  .overview a:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(32,36,42,.08); border-color: #cfc7b8; }
-  .overview .ov-num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  .overview .ov-title { font-weight: 700; font-size: 15px; }
-  .overview .ov-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .note b { font-weight: 700; }
 
-  /* ---------- Usage card ---------- */
-  .usage {
+  .filter-bar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 12px 0 14px; margin-bottom: 8px;
+    background: linear-gradient(var(--bg) 82%, rgba(245,242,234,0));
+  }
+  .filter-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line); background: var(--paper); color: #374151;
+    font-family: var(--font); font-size: 13.5px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .filter-btn span { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .filter-btn:hover { border-color: #cfc7b8; }
+  .filter-btn.active { background: #20242a; border-color: #20242a; color: #fff; }
+  .filter-btn.active span { color: #cbd5e1; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+
+  .card {
+    --accent: #0f766e; --accent-soft: #e3f3f0;
     background: var(--paper); border: 1px solid var(--line);
-    border-radius: var(--radius); padding: 28px 30px 30px;
-    margin-bottom: 26px; scroll-margin-top: 20px;
+    border-radius: var(--radius); padding: 22px 24px 24px;
     box-shadow: 0 2px 10px rgba(32,36,42,.04);
+    scroll-margin-top: 70px;
   }
-  .usage-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+  .card[data-cat="agent"] { --accent: #b45309; --accent-soft: #fdf0dc; }
+  .card[data-cat="code"] { --accent: #1d4ed8; --accent-soft: #e8efff; }
+  .card[data-cat="connect"] { --accent: #6d28d9; --accent-soft: #f0e9ff; }
+
+  .card-head { display: flex; align-items: flex-start; gap: 13px; }
   .num {
-    flex: none; width: 46px; height: 46px; border-radius: 13px;
+    flex: none; width: 40px; height: 40px; border-radius: 12px;
     display: grid; place-items: center; font-family: var(--mono);
-    font-size: 20px; font-weight: 700; color: #fff;
-    background: linear-gradient(145deg, var(--teal), #14948a);
-    box-shadow: 0 6px 14px rgba(15,118,110,.25);
+    font-size: 16px; font-weight: 700; color: #fff;
+    background: var(--accent);
+    box-shadow: 0 5px 12px rgba(32,36,42,.16);
   }
-  .usage[data-theme="amber"] .num { background: linear-gradient(145deg, #c2610b, #e08a2e); box-shadow: 0 6px 14px rgba(180,83,9,.25); }
-  .usage[data-theme="blue"] .num { background: linear-gradient(145deg, #1e40af, #3b6ae1); box-shadow: 0 6px 14px rgba(29,78,216,.25); }
-  .usage[data-theme="purple"] .num { background: linear-gradient(145deg, #5b21b6, #8b5cf6); box-shadow: 0 6px 14px rgba(109,40,217,.25); }
-  .usage-head h2 { font-size: 22px; margin: 0; line-height: 1.35; }
-  .tag {
-    display: inline-block; margin-left: 8px; vertical-align: 3px;
-    font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px;
-    color: var(--teal); background: var(--teal-soft);
+  .titles { min-width: 0; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 5px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag, .origin {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    padding: 1px 9px; border-radius: 999px; line-height: 1.7;
   }
-  .usage[data-theme="amber"] .tag { color: var(--amber); background: var(--amber-soft); }
-  .usage[data-theme="blue"] .tag { color: var(--blue); background: var(--blue-soft); }
-  .usage[data-theme="purple"] .tag { color: var(--purple); background: var(--purple-soft); }
-  .summary { margin: 2px 0 0; color: var(--muted); font-size: 15.5px; }
+  .tag { color: var(--accent); background: var(--accent-soft); }
+  .origin.user { color: #0b5d55; background: #d3efe8; border: 1px solid #a9dcd1; }
+  .origin.ai { color: #6b7280; background: #f1f0ec; border: 1px solid #e0ddd5; }
 
-  .cols { display: grid; grid-template-columns: 1.08fr .92fr; gap: 24px; margin-top: 20px; align-items: start; }
-  .block { margin-bottom: 18px; }
-  .block:last-child { margin-bottom: 0; }
+  .summary { margin: 12px 0 14px; color: #4b5563; font-size: 14.5px; line-height: 1.65; }
+
+  .blk { margin-top: 13px; }
   .label {
-    font-size: 12px; font-weight: 700; letter-spacing: .1em;
-    color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .1em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 5px;
   }
-  .scenario { margin: 0; font-size: 15px; }
-  .scenario + .scenario { margin-top: 6px; }
-  .scenario b { font-weight: 600; }
+  .scenario { margin: 0; font-size: 14px; line-height: 1.65; color: #374151; white-space: pre-line; }
 
-  /* Prompt / chat bubble */
   .bubble {
-    position: relative; background: #f0f8f7; border: 1px solid #cfe7e3;
-    border-radius: 4px 16px 16px 16px; padding: 14px 16px 14px 18px;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, white);
+    border-radius: 4px 14px 14px 14px; padding: 12px 14px;
   }
-  .usage[data-theme="amber"] .bubble { background: #fdf6ea; border-color: #f2dfbf; }
-  .usage[data-theme="blue"] .bubble { background: #f1f5ff; border-color: #d5e0fb; }
-  .usage[data-theme="purple"] .bubble { background: #f6f2ff; border-color: #e3d7fb; }
-  .bubble + .bubble { margin-top: 10px; }
-  .bubble .who {
-    font-size: 12px; font-weight: 700; color: var(--teal);
-    margin-bottom: 4px; display: flex; align-items: center; gap: 6px;
-  }
-  .usage[data-theme="amber"] .bubble .who { color: var(--amber); }
-  .usage[data-theme="blue"] .bubble .who { color: var(--blue); }
-  .usage[data-theme="purple"] .bubble .who { color: var(--purple); }
-  .prompt-text { margin: 0; font-size: 15px; line-height: 1.75; white-space: pre-line; }
+  .prompt-text { margin: 0; font-size: 14px; line-height: 1.7; white-space: pre-line; }
   .copy-btn {
-    margin-top: 10px; border: 1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.75);
-    color: var(--ink); font-family: var(--font); font-size: 12.5px; font-weight: 600;
-    padding: 4px 11px; border-radius: 8px; cursor: pointer; transition: background .15s ease;
+    margin-top: 8px; border: 1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.78);
+    color: var(--ink); font-family: var(--font); font-size: 12px; font-weight: 600;
+    padding: 3px 10px; border-radius: 8px; cursor: pointer; transition: background .15s ease;
   }
   .copy-btn:hover { background: #fff; }
-  .copy-btn.copied { color: var(--teal); border-color: var(--teal); }
+  .copy-btn.copied { color: var(--accent); border-color: var(--accent); }
 
-  /* Flow diagram */
-  .flow-panel {
-    background: #faf8f3; border: 1px dashed #d8d0bf; border-radius: 14px; padding: 16px;
+  .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+  .flow li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; line-height: 1.55; color: #374151; }
+  .flow-dot {
+    flex: none; width: 20px; height: 20px; border-radius: 50%; margin-top: 1px;
+    display: grid; place-items: center; font-family: var(--mono);
+    font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
   }
-  .flow-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); margin-bottom: 12px; }
-  .flow { display: flex; flex-direction: column; gap: 0; }
-  .step {
-    display: flex; align-items: center; gap: 10px;
-    background: #fff; border: 1px solid var(--line); border-radius: 11px;
-    padding: 9px 12px; font-size: 14px; line-height: 1.5;
+  .flow li + li { position: relative; padding-top: 6px; }
+  .flow li + li::before {
+    content: "↓"; position: absolute; left: 5px; top: -9px;
+    color: #bcb39f; font-size: 12px; line-height: 1;
   }
-  .step .dot {
-    flex: none; width: 22px; height: 22px; border-radius: 50%;
-    display: grid; place-items: center; font-size: 11px; font-weight: 700;
-    background: var(--teal-soft); color: var(--teal); font-family: var(--mono);
-  }
-  .usage[data-theme="amber"] .step .dot { background: var(--amber-soft); color: var(--amber); }
-  .usage[data-theme="blue"] .step .dot { background: var(--blue-soft); color: var(--blue); }
-  .usage[data-theme="purple"] .step .dot { background: var(--purple-soft); color: var(--purple); }
-  .arrow { text-align: center; color: #b7ad99; font-size: 15px; line-height: 1.3; padding: 2px 0; }
-
-  .outcomes { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 2px; }
-  .outcome { border-radius: 11px; padding: 10px 11px; font-size: 13.5px; line-height: 1.55; border: 1px solid; }
-  .outcome b { display: block; font-size: 13.5px; margin-bottom: 2px; }
-  .outcome.good { background: #e9f6f2; border-color: #b9e0d5; color: #0b5d55; }
-  .outcome.alert { background: #fff1e6; border-color: #f4cfa8; color: #9a3d06; }
-  .outcome .k { font-family: var(--mono); font-size: 12px; font-weight: 700; }
-
+  .flow li + li > span:last-child { padding-left: 0; }
   .loop-note {
-    margin-top: 10px; font-size: 13px; color: var(--purple);
-    background: var(--purple-soft); border-radius: 9px; padding: 7px 10px; text-align: center; font-weight: 600;
+    margin-top: 7px; font-size: 12.5px; color: var(--accent);
+    background: var(--accent-soft); border-radius: 8px; padding: 5px 9px; text-align: center; font-weight: 600;
   }
 
   .points { list-style: none; padding: 0; margin: 0; }
-  .points li { position: relative; padding-left: 20px; font-size: 14px; color: #374151; }
-  .points li + li { margin-top: 5px; }
-  .points li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--teal); font-weight: 700; font-size: 13px; }
-  .usage[data-theme="amber"] .points li::before { color: var(--amber); }
-  .usage[data-theme="blue"] .points li::before { color: var(--blue); }
-  .usage[data-theme="purple"] .points li::before { color: var(--purple); }
+  .points li { position: relative; padding-left: 18px; font-size: 13.5px; color: #374151; line-height: 1.65; }
+  .points li + li { margin-top: 4px; }
+  .points li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 700; font-size: 12px; }
 
-  /* ---------- Closing principles ---------- */
-  .principles {
-    margin-top: 34px; background: #21302e; color: #f2f7f5;
-    border-radius: var(--radius); padding: 26px 30px;
-  }
-  .principles h2 { margin: 0 0 14px; font-size: 19px; }
-  .principles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .principle { background: rgba(255,255,255,.07); border-radius: 12px; padding: 13px 15px; }
-  .principle b { display: block; font-size: 14.5px; margin-bottom: 3px; color: #9ee6d8; }
-  .principle span { font-size: 13.5px; color: #d5e2de; line-height: 1.6; }
+  footer { margin-top: 30px; color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.8; }
+  .hidden { display: none !important; }
 
-  footer { margin-top: 26px; color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.8; }
-
-  @media (max-width: 860px) {
-    .overview { grid-template-columns: repeat(2, 1fr); }
-    .cols { grid-template-columns: 1fr; }
-    .principles-grid { grid-template-columns: 1fr; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 520px) {
     .wrap { padding: 28px 14px 48px; }
-    .usage { padding: 20px 16px 22px; }
-    .overview { grid-template-columns: 1fr; }
-    .outcomes { grid-template-columns: 1fr; }
-    .usage-head h2 { font-size: 19px; }
+    .card { padding: 18px 16px 20px; }
+    .card h2 { font-size: 17px; }
+    .filter-bar { gap: 6px; }
+    .filter-btn { font-size: 12.5px; padding: 5px 10px; }
   }
   @media print {
     body { background: #fff; }
-    .overview, .copy-btn { display: none; }
-    .usage { break-inside: avoid; box-shadow: none; }
+    .filter-bar, .copy-btn { display: none; }
+    .card { break-inside: avoid; box-shadow: none; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
-    <span class="eyebrow">AIT 实战用法 · 个人摸索笔记</span>
-    <h1>我把 AIT 用顺手后，<br>最想分享的 <em>4 个用法</em></h1>
-    <p class="lead">这些不是官网上的功能列表，而是我在日常使用里慢慢摸索出来的做法。每个用法都配了真实场景和可以直接照着说的提示词。</p>
+    <span class="eyebrow">AIT 实战用法 · 非官方摸索笔记</span>
+    <h1>把 AIT 用顺手：<em>24 个实战用法</em></h1>
+    <p class="lead">每条都配了场景、可以直接照着说的提示词、执行流程和关键点。按下面的分类筛选，挑你需要的那条试起来。</p>
   </header>
 
-  <nav class="overview" aria-label="用法速览">
-    <a href="#u1">
-      <span class="ov-num">01</span>
-      <span class="ov-title">定时检查，正常就自关</span>
-      <span class="ov-desc">没事不打扰，有事才通知</span>
-    </a>
-    <a href="#u2">
-      <span class="ov-num">02</span>
-      <span class="ov-title">分支一个新 Agent</span>
-      <span class="ov-desc">上下文太长 / 想换更强的</span>
-    </a>
-    <a href="#u3">
-      <span class="ov-num">03</span>
-      <span class="ov-title">双 Agent 互审</span>
-      <span class="ov-desc">一个干活，一个挑刺</span>
-    </a>
-    <a href="#u4">
-      <span class="ov-num">04</span>
-      <span class="ov-title">定时续跑</span>
-      <span class="ov-desc">到点回到原 Agent 继续</span>
-    </a>
+  <div class="note">
+    <span>💡</span>
+    <span><b>说明：</b>编号 01–04 是用户日常实测的用法；05–24 是 AI 根据 AIT 已有能力补充的 20 个点子（标有「AI 补充」），同样实用，欢迎按需取用和验证。</span>
+  </div>
+
+  <nav class="filter-bar" aria-label="按分类筛选">
+      <button class="filter-btn active" type="button" data-filter="all">全部<span>24</span></button>
+      <button class="filter-btn" type="button" data-filter="plan">计划与续跑<span>7</span></button>
+      <button class="filter-btn" type="button" data-filter="agent">上下文与多 Agent<span>6</span></button>
+      <button class="filter-btn" type="button" data-filter="code">工作区与代码<span>7</span></button>
+      <button class="filter-btn" type="button" data-filter="connect">连接与协作<span>4</span></button>
   </nav>
 
-  <!-- 用法 1 -->
-  <section class="usage" id="u1" data-theme="teal">
-    <div class="usage-head">
-      <div class="num">01</div>
-      <div>
-        <h2>定时检查，正常就自己关掉 <span class="tag">计划任务</span></h2>
-        <p class="summary">让 AIT 每天定点巡检；一切正常就悄悄收工，只有出问题才通知你处理。</p>
-      </div>
-    </div>
-
-    <div class="cols">
-      <div>
-        <div class="block">
-          <div class="label">场景</div>
-          <p class="scenario">每天早上 9 点检查一下家庭网络是否正常。不想每天收到「一切正常」的打扰，只希望有异常时再叫你。</p>
+  <main class="grid" id="grid">
+    <article class="card" id="u1" data-cat="plan" data-origin="user">
+      <div class="card-head">
+        <div class="num">01</div>
+        <div class="titles">
+          <h2>定时检查，正常就自己关掉</h2>
+          <div class="badges">
+            <span class="tag">计划任务</span>
+            <span class="origin user">亲测</span>
+          </div>
         </div>
-        <div class="block">
-          <div class="label">你可以这样说</div>
-          <div class="bubble">
-            <div class="who">对着当前 Agent 说</div>
-            <p class="prompt-text">帮我创建一个计划：每天早上 9 点检查一下家庭网络是否正常。
+      </div>
+      <p class="summary">让 AIT 每天定点巡检；一切正常就悄悄收工，只有出问题才通知你处理。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">每天早上 9 点检查一下家庭网络是否正常。不想每天收到「一切正常」的打扰，只希望有异常时再叫你。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">帮我创建一个计划：每天早上 9 点检查一下家庭网络是否正常。
 如果一切正常，就把这个计划结束掉，不用通知我；
 如果有异常、需要我确认或处理，再保留任务并通知我。</p>
-            <button class="copy-btn" type="button">复制提示词</button>
-          </div>
+          <button class="copy-btn" type="button">复制提示词</button>
         </div>
-        <div class="block">
-          <div class="label">关键点</div>
-          <ul class="points">
-            <li>把「正常时怎么办」写进提示词：「结束计划、不用通知」。</li>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>你用一句话创建计划</span></li>
+            <li><span class="flow-dot">2</span><span>每天早上 9:00 自动执行检查</span></li>
+            <li><span class="flow-dot">3</span><span>正常 → 计划自动结束，不打扰；异常 → 保留任务并通知你</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>把「正常时怎么办」写进提示词：结束计划、不用通知。</li>
             <li>把「异常时才通知」也说明白，避免每天被刷屏。</li>
             <li>只有需要你确认或处理的异常，才留下来并提醒你。</li>
-          </ul>
-        </div>
+        </ul>
       </div>
+    </article>
 
-      <div class="flow-panel">
-        <div class="flow-title">发生了什么</div>
-        <div class="flow">
-          <div class="step"><span class="dot">1</span><span>你用一句话创建计划</span></div>
-          <div class="arrow">↓</div>
-          <div class="step"><span class="dot">2</span><span>每天早上 9:00 自动执行检查</span></div>
-          <div class="arrow">↓</div>
-          <div class="outcomes">
-            <div class="outcome good">
-              <b>✓ 一切正常</b>
-              计划自动结束<br>不通知、不打扰
-            </div>
-            <div class="outcome alert">
-              <b>! 发现异常</b>
-              保留任务等你确认<br>并通知你
-            </div>
+    <article class="card" id="u2" data-cat="agent" data-origin="user">
+      <div class="card-head">
+        <div class="num">02</div>
+        <div class="titles">
+          <h2>分支：给上下文减负，或换更强的 Agent</h2>
+          <div class="badges">
+            <span class="tag">分支</span>
+            <span class="origin user">亲测</span>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+      <p class="summary">讨论太长或已经聊清楚时，从当前讨论分出一个新 Agent，带着已有背景继续。</p>
 
-  <!-- 用法 2 -->
-  <section class="usage" id="u2" data-theme="amber">
-    <div class="usage-head">
-      <div class="num">02</div>
-      <div>
-        <h2>分支：给上下文减负，或换更强的 Agent <span class="tag">分支</span></h2>
-        <p class="summary">讨论太长或已经聊清楚时，从当前讨论分出一个新 Agent，带着已有背景继续。</p>
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">A. 上下文太长了：聊了很久，当前 Agent 的上下文越来越重。
+B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级的 Agent 接着处理。</p>
       </div>
-    </div>
 
-    <div class="cols">
-      <div>
-        <div class="block">
-          <div class="label">场景</div>
-          <p class="scenario"><b>A. 上下文太长了：</b>聊了很久，当前 Agent 的上下文越来越重。</p>
-          <p class="scenario"><b>B. 想换更强的 Agent：</b>当前讨论已经满意，想换另一个更高级的 Agent 接着处理。</p>
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">【场景 A · 上下文太多】
+现在上下文有点太多了。请用分支创建一个新的 Agent，基于当前讨论继续处理这件事。
+
+【场景 B · 想换更强的 Agent】
+当前讨论我满意了。请用分支创建一个新的 Agent，换一个更高级的 Agent 接着处理后面的部分。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
         </div>
-        <div class="block">
-          <div class="label">你可以这样说</div>
-          <div class="bubble">
-            <div class="who">场景 A · 上下文太多</div>
-            <p class="prompt-text">现在上下文有点太多了。请用分支创建一个新的 Agent，基于当前讨论继续处理这件事。</p>
-            <button class="copy-btn" type="button">复制提示词</button>
-          </div>
-          <div class="bubble">
-            <div class="who">场景 B · 想换更强的 Agent</div>
-            <p class="prompt-text">当前讨论我满意了。请用分支创建一个新的 Agent，换一个更高级的 Agent 接着处理后面的部分。</p>
-            <button class="copy-btn" type="button">复制提示词</button>
-          </div>
-        </div>
-        <div class="block">
-          <div class="label">关键点</div>
-          <ul class="points">
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>当前讨论（上下文变长或已收敛）</span></li>
+            <li><span class="flow-dot">2</span><span>分支：新建 Agent，继承讨论背景与结论</span></li>
+            <li><span class="flow-dot">3</span><span>继续处理剩余任务（可换更强模型）</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
             <li>分支不是从零重开：新 Agent 能接着已有讨论往下做。</li>
             <li>既适合「减负」，也适合「升级模型 / 换 Agent」。</li>
             <li>原对话还保留着，需要回看时随时能找。</li>
-          </ul>
-        </div>
+        </ul>
       </div>
+    </article>
 
-      <div class="flow-panel">
-        <div class="flow-title">发生了什么</div>
-        <div class="flow">
-          <div class="step"><span class="dot">1</span><span>当前讨论（上下文变长或已收敛）</span></div>
-          <div class="arrow">↓ 分支</div>
-          <div class="step"><span class="dot">2</span><span>新建一个 Agent，继承讨论背景与结论</span></div>
-          <div class="arrow">↓</div>
-          <div class="step"><span class="dot">3</span><span>继续处理剩余任务（可换更强模型）</span></div>
-          <div class="arrow">↓</div>
-          <div class="step"><span class="dot">✓</span><span>原讨论保留，新会话更轻、更专注</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 用法 3 -->
-  <section class="usage" id="u3" data-theme="blue">
-    <div class="usage-head">
-      <div class="num">03</div>
-      <div>
-        <h2>双 Agent 互审：一个干活，一个挑刺 <span class="tag">多 Agent 协作</span></h2>
-        <p class="summary">对正在做事的 Agent 不放心？另开一个 Agent，把原 Agent 的 ID 贴给它审核方案，审过才走下一步。</p>
-      </div>
-    </div>
-
-    <div class="cols">
-      <div>
-        <div class="block">
-          <div class="label">场景</div>
-          <p class="scenario">原 Agent 已经在做事了，但你对它的方案不满意；或者这个方案很关键，想多一双眼睛把关。</p>
-        </div>
-        <div class="block">
-          <div class="label">你可以这样说</div>
-          <div class="bubble">
-            <div class="who">新开一个审核 Agent，对它说</div>
-            <p class="prompt-text">请查看 Agent &lt;原 Agent 的 ID&gt; 正在做的事情和它的方案，
-审核这个方案并给它提意见，直到方案审核通过，才能进行下一步。</p>
-            <button class="copy-btn" type="button">复制提示词</button>
+    <article class="card" id="u3" data-cat="agent" data-origin="user">
+      <div class="card-head">
+        <div class="num">03</div>
+        <div class="titles">
+          <h2>双 Agent 互审：一个干活，一个挑刺</h2>
+          <div class="badges">
+            <span class="tag">多 Agent 协作</span>
+            <span class="origin user">亲测</span>
           </div>
         </div>
-        <div class="block">
-          <div class="label">关键点</div>
-          <ul class="points">
+      </div>
+      <p class="summary">对正在做事的 Agent 不放心？另开一个 Agent，把原 Agent 的 ID 贴给它审核方案，审过才走下一步。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">原 Agent 已经在做事了，但你对它的方案不满意；或者这个方案很关键，想多一双眼睛把关。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">请查看 Agent &lt;原 Agent 的 ID&gt; 正在做的事情和它的方案，
+审核这个方案并给它提意见，直到方案审核通过，才能进行下一步。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>执行 Agent：正在做事 / 出了方案</span></li>
+            <li><span class="flow-dot">2</span><span>审核 Agent：读取方案、提出意见</span></li>
+            <li><span class="flow-dot">3</span><span>修改后复审，审核通过 → 才进入下一步</span></li>
+        </ol>
+        <div class="loop-note">未通过 ↺ 继续修改再审，直到通过</div>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
             <li>把原 Agent 的 ID 贴给新 Agent，它就能找到对方的方案。</li>
             <li>可以多轮往返：提意见 → 修改 → 再审核，直到通过。</li>
             <li>执行与审核分开，相当于自带一个「审核员」。</li>
-          </ul>
-        </div>
+        </ul>
       </div>
+    </article>
 
-      <div class="flow-panel">
-        <div class="flow-title">发生了什么</div>
-        <div class="flow">
-          <div class="step"><span class="dot">A</span><span>执行 Agent：正在做事 / 出了方案</span></div>
-          <div class="arrow">↓ 贴 ID 给审核 Agent</div>
-          <div class="step"><span class="dot">B</span><span>审核 Agent：读取方案、提出意见</span></div>
-          <div class="arrow">↓ 修改后复审</div>
-          <div class="step"><span class="dot">✓</span><span>审核通过 → 才进入下一步</span></div>
-        </div>
-        <div class="loop-note">未通过 ↺ 继续修改再审，直到通过</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 用法 4 -->
-  <section class="usage" id="u4" data-theme="purple">
-    <div class="usage-head">
-      <div class="num">04</div>
-      <div>
-        <h2>定时续跑：明天到点，接着当前 Agent 干 <span class="tag">计划任务</span></h2>
-        <p class="summary">今天做不完、要等明天回复？定个时间，让当前 Agent 到点自动回来继续，不用自己记。</p>
-      </div>
-    </div>
-
-    <div class="cols">
-      <div>
-        <div class="block">
-          <div class="label">场景</div>
-          <p class="scenario">手头的任务要等明天有人回复才能继续，或者今天先停在这里，明天同一时间再接着做。</p>
-        </div>
-        <div class="block">
-          <div class="label">你可以这样说</div>
-          <div class="bubble">
-            <div class="who">对着当前 Agent 说</div>
-            <p class="prompt-text">帮我创建一个计划：明天早上 9 点，从当前这个 Agent 继续处理这件事。</p>
-            <button class="copy-btn" type="button">复制提示词</button>
+    <article class="card" id="u4" data-cat="plan" data-origin="user">
+      <div class="card-head">
+        <div class="num">04</div>
+        <div class="titles">
+          <h2>定时续跑：明天到点，接着当前 Agent 干</h2>
+          <div class="badges">
+            <span class="tag">计划任务</span>
+            <span class="origin user">亲测</span>
           </div>
         </div>
-        <div class="block">
-          <div class="label">关键点</div>
-          <ul class="points">
+      </div>
+      <p class="summary">今天做不完、要等明天回复？定个时间，让当前 Agent 到点自动回来继续，不用自己记。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">手头的任务要等明天有人回复才能继续，或者今天先停在这里，明天同一时间再接着做。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">帮我创建一个计划：明天早上 9 点，从当前这个 Agent 继续处理这件事。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>当前 Agent 暂停（等回复 / 今天先停）</span></li>
+            <li><span class="flow-dot">2</span><span>创建计划：明天早上 9:00 续跑</span></li>
+            <li><span class="flow-dot">3</span><span>到点自动唤醒同一个 Agent，带着原上下文继续处理</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
             <li>到点会自动回到当前 Agent 的上下文继续，不用从头交代。</li>
             <li>你不用自己记着这件事，时间到了它自己接着做。</li>
             <li>和第 01 条不同：01 是定时新建检查、正常就收工；这条是定时唤醒原来的 Agent 续跑。</li>
-          </ul>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u5" data-cat="code" data-origin="ai">
+      <div class="card-head">
+        <div class="num">05</div>
+        <div class="titles">
+          <h2>独立 Worktree 干活，不弄脏当前目录</h2>
+          <div class="badges">
+            <span class="tag">工作区</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">让 Agent 在单独的 Git worktree 工作区里改代码，当前分支和目录保持干净。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">想修 bug 或试一个方案，但不想影响手头正在改的目录。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">从 main 拉一个独立的 worktree 工作区，在那边修复 xxx 并跑完相关测试，完成后把 diff 和结果给我，不要动我当前目录。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
 
-      <div class="flow-panel">
-        <div class="flow-title">发生了什么</div>
-        <div class="flow">
-          <div class="step"><span class="dot">1</span><span>当前 Agent 暂停（等回复 / 今天先停）</span></div>
-          <div class="arrow">↓</div>
-          <div class="step"><span class="dot">2</span><span>创建计划：明天早上 9:00 续跑</span></div>
-          <div class="arrow">↓ 到点自动触发</div>
-          <div class="step"><span class="dot">3</span><span>唤醒同一个 Agent，带着原上下文继续处理</span></div>
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>从 main 创建独立的 worktree</span></li>
+            <li><span class="flow-dot">2</span><span>Agent 在隔离目录里修改并测试</span></li>
+            <li><span class="flow-dot">3</span><span>查看 diff，满意后再合并</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>适合并行开发、实验性改动和多人同时改同一仓库。</li>
+            <li>合并后可以让 AIT 归档并删除这个 worktree。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u6" data-cat="code" data-origin="ai">
+      <div class="card-head">
+        <div class="num">06</div>
+        <div class="titles">
+          <h2>自动审查 PR 并跑相关测试</h2>
+          <div class="badges">
+            <span class="tag">代码审查</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+      <p class="summary">把 PR 检出到独立工作区，让 Agent 读改动、跑测试并给出审查意见。</p>
 
-  <section class="principles">
-    <h2>背后的三个小原则</h2>
-    <div class="principles-grid">
-      <div class="principle">
-        <b>规则写进提示词</b>
-        <span>别只说做什么，也说清「什么情况该停、什么情况才通知」。</span>
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">收到一个 PR，想先让 Agent 帮你过一遍再决定是否合并。</p>
       </div>
-      <div class="principle">
-        <b>上下文要保鲜</b>
-        <span>太长就分支，想升级也分支，让新 Agent 轻装上阵。</span>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">把 PR #123 检出到一个 worktree 工作区，审查它的改动、指出风险并跑相关测试，先不要合并。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
       </div>
-      <div class="principle">
-        <b>让 Agent 互相制衡</b>
-        <span>一个执行、一个审核，关键步骤审过再往下走。</span>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>把 PR 检出到独立工作区</span></li>
+            <li><span class="flow-dot">2</span><span>读 diff、查风险、跑相关测试</span></li>
+            <li><span class="flow-dot">3</span><span>输出审查意见和风险清单</span></li>
+        </ol>
       </div>
-    </div>
-  </section>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>让 Agent 给出具体文件和行号依据，方便你核对。</li>
+            <li>如果只想审查不想改代码，可以配合只读工作区。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u7" data-cat="code" data-origin="ai">
+      <div class="card-head">
+        <div class="num">07</div>
+        <div class="titles">
+          <h2>只读工作区做调研和排障</h2>
+          <div class="badges">
+            <span class="tag">只读隔离</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">用只读工作区让 Agent 只查资料、看代码、写报告，从机制上避免误改文件。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">只想调查问题根因或了解架构，不希望 Agent 动任何代码。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">创建一个只读工作区，调研 xxx 的调用链和问题原因，只输出报告，不要修改任何文件。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>创建一个只读工作区</span></li>
+            <li><span class="flow-dot">2</span><span>Agent 阅读、搜索、分析</span></li>
+            <li><span class="flow-dot">3</span><span>返回报告，原目录保持原样</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>适合 code review、故障排查和方案调研。</li>
+            <li>工作区从机制上禁止改文件，结论更让人放心。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u8" data-cat="code" data-origin="ai">
+      <div class="card-head">
+        <div class="num">08</div>
+        <div class="titles">
+          <h2>先规划再动手，确认方案后执行</h2>
+          <div class="badges">
+            <span class="tag">规划模式</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">先让 Agent 用规划模式只出步骤和影响面，你确认后再切到执行模式动手。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">改动较大或方向不确定，不想一上来就改代码。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">先用规划模式分析这个需求，列出改动步骤、风险和需要我确认的点；我确认后再切到执行模式开始改。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>先用规划模式分析</span></li>
+            <li><span class="flow-dot">2</span><span>输出步骤、风险和待确认点</span></li>
+            <li><span class="flow-dot">3</span><span>你确认后切到执行模式动手</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>大改前先审计划，避免方向跑偏后返工。</li>
+            <li>把需要确认的点单独列出来，回复更聚焦。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u9" data-cat="agent" data-origin="ai">
+      <div class="card-head">
+        <div class="num">09</div>
+        <div class="titles">
+          <h2>多模型并行出方案，对比选优</h2>
+          <div class="badges">
+            <span class="tag">多模型对比</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">同一需求同时开几个不同模型或 Agent 各出一份方案，横向对比后挑最好的。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">方案设计拿不准，想多听几种思路再决定。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">针对这个需求，同时开 3 个 Agent，分别用指定的三个模型各给一份实现方案，最后汇总成对比表供我选。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>一个需求，分别开多个 Agent</span></li>
+            <li><span class="flow-dot">2</span><span>不同模型各自独立出方案</span></li>
+            <li><span class="flow-dot">3</span><span>汇总对比，选优或融合</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>适合架构选型、算法设计和关键方案评审。</li>
+            <li>让各 Agent 先独立作答，避免互相抄思路。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u10" data-cat="agent" data-origin="ai">
+      <div class="card-head">
+        <div class="num">10</div>
+        <div class="titles">
+          <h2>大任务拆成并行子任务，最后统一复核</h2>
+          <div class="badges">
+            <span class="tag">并行拆分</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">把互不依赖的部分拆开，开多个 Agent 并行做，主 Agent 汇总并验证结果。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">一个任务包含多个独立模块或文件，串行做太慢。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">把这个任务拆成互不依赖的子任务，分别开子 Agent 并行处理；告诉它们各自负责的文件范围，完成后你来汇总并验证。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>主 Agent 拆分任务</span></li>
+            <li><span class="flow-dot">2</span><span>多个子 Agent 并行处理各自范围</span></li>
+            <li><span class="flow-dot">3</span><span>主 Agent 汇总并验证</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>写清各自负责的范围，避免同时改同一个文件。</li>
+            <li>简单的子任务可以交给更便宜、更快的模型。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u11" data-cat="agent" data-origin="ai">
+      <div class="card-head">
+        <div class="num">11</div>
+        <div class="titles">
+          <h2>保存角色档案，一句话复用固定分工</h2>
+          <div class="badges">
+            <span class="tag">角色档案</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">把常用的模型、思考强度和权限模式保存成档案，新任务直接按档案开 Agent。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">固定有「开发者」「验证员」等分工，不想每次都重新设置模型和权限。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">用「验证员」档案开一个 Agent，按只读模式审查这次改动并给我结论。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>预设角色档案（模型 + 思考强度 + 权限）</span></li>
+            <li><span class="flow-dot">2</span><span>一句话按档案创建 Agent</span></li>
+            <li><span class="flow-dot">3</span><span>按固定分工开始工作</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>给档案写清用途备注，选择时不容易拿错。</li>
+            <li>可以让审核类任务固定使用更强模型 + 高思考强度。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u12" data-cat="agent" data-origin="ai">
+      <div class="card-head">
+        <div class="num">12</div>
+        <div class="titles">
+          <h2>工作区记事本接力，多 Agent 共享上下文</h2>
+          <div class="badges">
+            <span class="tag">协作记事本</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">多个 Agent 共用一个记事本，写下约定、进度和待办，新 Agent 先读再接手。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">一个工作区里有多个 Agent 协作，或者需要跨会话交接任务。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">把接口约定和当前进度写进工作区记事本；之后每个接手这个工作区的 Agent 先读记事本再开始。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>Agent A 把约定和进度写入记事本</span></li>
+            <li><span class="flow-dot">2</span><span>记事本在工作区里共享保存</span></li>
+            <li><span class="flow-dot">3</span><span>Agent B 先读记事本，再接着做</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>适合多 Agent 协作和跨会话交接。</li>
+            <li>记事本里不要写密码、密钥等敏感信息。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u13" data-cat="code" data-origin="ai">
+      <div class="card-head">
+        <div class="num">13</div>
+        <div class="titles">
+          <h2>用 ait.json 一键跑验证或启动服务</h2>
+          <div class="badges">
+            <span class="tag">项目脚本</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">在项目里配置 ait.json 脚本，AIT 里按名字启动，输出和退出码都有记录。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">每次都要手动敲一长串测试或启动命令，想让 AIT 直接跑。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">在 ait.json 里加一个 verify 脚本执行 npm test，再帮我跑一次并把结果汇报给我。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>在 ait.json 里声明脚本</span></li>
+            <li><span class="flow-dot">2</span><span>在 AIT 里按名字启动</span></li>
+            <li><span class="flow-dot">3</span><span>查看输出、退出码和运行记录</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>新建 worktree 时会自动带上这份配置。</li>
+            <li>验证脚本的输出可以作为这次改动的验证依据。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u14" data-cat="code" data-origin="ai">
+      <div class="card-head">
+        <div class="num">14</div>
+        <div class="titles">
+          <h2>后台终端跑长任务和本地服务</h2>
+          <div class="badges">
+            <span class="tag">终端</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">让 Agent 在 AIT 终端里后台启动服务或长命令，边跑边看输出，不占着聊天。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">需要启动本地开发服务器、持续看日志或保持一个 SSH 会话。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">在终端里后台启动本地开发服务器，确认端口起来后用 curl 验证，验证完把服务停掉。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>创建终端</span></li>
+            <li><span class="flow-dot">2</span><span>后台启动服务或长命令</span></li>
+            <li><span class="flow-dot">3</span><span>查看输出并验证，用完关闭</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>长任务放在后台终端，不阻塞对话。</li>
+            <li>用完记得停掉，释放端口和资源。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u15" data-cat="code" data-origin="ai">
+      <div class="card-head">
+        <div class="num">15</div>
+        <div class="titles">
+          <h2>让 Agent 用内置浏览器验收自己改的页面</h2>
+          <div class="badges">
+            <span class="tag">浏览器验收</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">Agent 打开内置浏览器访问本地页面，点击、填表、截图检查，改到验收通过。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">改完前端页面，想让 Agent 自己打开确认实际效果。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">用内置浏览器打开 http://localhost:3000 的页面，检查布局和交互，截图给我，发现问题就直接修到通过。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>打开目标页面</span></li>
+            <li><span class="flow-dot">2</span><span>点击、截图、看控制台报错</span></li>
+            <li><span class="flow-dot">3</span><span>发现问题就修复，再重新验收</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>适合前端改动和 Web 自动化验收。</li>
+            <li>要求 Agent 把关键截图和报错贴出来，方便复核。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u16" data-cat="plan" data-origin="ai">
+      <div class="card-head">
+        <div class="num">16</div>
+        <div class="titles">
+          <h2>每天早上自动生成主题简报</h2>
+          <div class="badges">
+            <span class="tag">定时任务</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">定时任务按你订阅的主题，每天固定时间汇总新闻、行情或待办并推送简报。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">每天想快速了解某个领域的新动态，不想自己一条条刷。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">每天 8:00 生成一份「xxx 主题」简报：筛掉重复和旧闻，只留 5 条重点，每条约两句摘要并附链接，发给我。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>到点自动触发</span></li>
+            <li><span class="flow-dot">2</span><span>收集信息、筛选去重、写摘要</span></li>
+            <li><span class="flow-dot">3</span><span>输出简报并通知你</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>提示词里写清条数、筛选标准和来源范围。</li>
+            <li>输出格式固定下来，扫一眼就能看完。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u17" data-cat="plan" data-origin="ai">
+      <div class="card-head">
+        <div class="num">17</div>
+        <div class="titles">
+          <h2>每周自动巡检，清理废弃 worktree</h2>
+          <div class="badges">
+            <span class="tag">定时任务</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">每周固定时间检查已合并分支的 worktree 和旧任务，列出可清理清单，确认后清理。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">用久了 worktree 和旧任务越来越多，想定期收拾一下。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">每周五 18:00 检查本项目所有 worktree，列出分支已合并或可删除的清单；先发给我确认，确认后再清理。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>每周定时巡检</span></li>
+            <li><span class="flow-dot">2</span><span>对比分支和合并状态</span></li>
+            <li><span class="flow-dot">3</span><span>列出待清理清单，等你确认后删除</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>先确认再删，避免误删还有未合并改动的目录。</li>
+            <li>清理 worktree 后，顺手归档对应的旧 Agent。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u18" data-cat="plan" data-origin="ai">
+      <div class="card-head">
+        <div class="num">18</div>
+        <div class="titles">
+          <h2>长任务心跳盯进度，异常才介入</h2>
+          <div class="badges">
+            <span class="tag">心跳</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">任务跑得久时给当前 Agent 设个心跳，定期自己检查进度和日志，正常继续、异常才叫你。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">训练模型、跑大批量测试或长时间部署，不想一直盯着屏幕。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">这个任务运行期间每 10 分钟自动检查一次进度和日志；一切正常就继续等，连续失败或卡住就停下来分析并通知我。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>长任务进行中</span></li>
+            <li><span class="flow-dot">2</span><span>每隔 10 分钟自动检查一次</span></li>
+            <li><span class="flow-dot">3</span><span>正常继续；异常就停下分析并通知你</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>心跳是持续给同一个 Agent 发检查提示。</li>
+            <li>把「什么算异常」写具体，减少误报和漏报。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u19" data-cat="plan" data-origin="ai">
+      <div class="card-head">
+        <div class="num">19</div>
+        <div class="titles">
+          <h2>订阅额度用尽，预约自动接力</h2>
+          <div class="badges">
+            <span class="tag">额度续跑</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">Agent 因额度用完暂停时，在输入框上方选择「到时自动接力」，额度恢复后自动继续原任务。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">用订阅额度跑长任务，中途提示额度用尽、任务暂停。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">操作型：打开原会话，在输入框上方点「到时自动接力」，确认 AIT 给出的恢复时间即可。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>额度用尽，任务暂停</span></li>
+            <li><span class="flow-dot">2</span><span>AIT 显示重置倒计时</span></li>
+            <li><span class="flow-dot">3</span><span>确认预约，到点自动继续同一个 Agent</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>接力只运行一次，不会无限重试。</li>
+            <li>电脑和 AIT daemon 要保持运行；提前手动继续会取消预约。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u20" data-cat="plan" data-origin="ai">
+      <div class="card-head">
+        <div class="num">20</div>
+        <div class="titles">
+          <h2>每日 AI 对话复盘，蒸馏工作方法</h2>
+          <div class="badges">
+            <span class="tag">定时复盘</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">定时任务每天早上读取前一天所有 AI 会话，总结学到的新东西、工作方法和效率问题。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">每天跟多个 AI 聊很多，想定期回看自己都在做什么、有什么可改进。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">每天 9:00 汇总我前一天的所有 AI 对话：今天学到了什么、我的工作方法有哪些可复用点、哪些地方浪费时间，写成一份复盘文档。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>每天定时触发</span></li>
+            <li><span class="flow-dot">2</span><span>汇总前一天的 AI 会话</span></li>
+            <li><span class="flow-dot">3</span><span>提炼方法、问题与效率，输出复盘文档</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>可以限定数据源和时间范围，避免读到无关会话。</li>
+            <li>固定输出结构，方便连续几天对比变化。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u21" data-cat="connect" data-origin="ai">
+      <div class="card-head">
+        <div class="num">21</div>
+        <div class="titles">
+          <h2>手机或网页远程接管，出门也能推进任务</h2>
+          <div class="badges">
+            <span class="tag">远程</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">出门在外用手机 App 或网页连回电脑上的 AIT，看进度、审批权限、发消息继续推进。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">人在外面，电脑上的 Agent 正在跑任务，需要你看一眼或点个同意。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">操作型：在手机 App 或网页登录同一账号，选择在线的工作电脑，打开对应工作区即可继续对话、查看文件和审批权限。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>电脑端 AIT 保持运行</span></li>
+            <li><span class="flow-dot">2</span><span>手机或网页登录同一账号</span></li>
+            <li><span class="flow-dot">3</span><span>远程看进度、审批、发消息</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>工作电脑和 daemon 保持在线即可，不需要公网 IP。</li>
+            <li>登录同一账号后选择在线主机，就能接着现有会话操作。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u22" data-cat="connect" data-origin="ai">
+      <div class="card-head">
+        <div class="num">22</div>
+        <div class="titles">
+          <h2>跨主机派活，把合适的任务交给另一台电脑</h2>
+          <div class="badges">
+            <span class="tag">多主机</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">把任务交给账号下另一台在线主机的 Agent，比如重活交给强机器，结果回来再汇总。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">另一台机器更适合跑模型或编译，或者项目文件只在另一台主机上。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">把这个任务交给在线主机「amd」上的一个 Agent 处理，完成后把结果发回来给我。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>发现另一台在线主机</span></li>
+            <li><span class="flow-dot">2</span><span>在那台主机上创建 Agent 执行</span></li>
+            <li><span class="flow-dot">3</span><span>等结果回来并汇总</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>需要两台主机都在线，并且对方允许接受任务。</li>
+            <li>跨主机任务需要主动等待或查询结果，不会自动弹通知到你当前会话。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u23" data-cat="connect" data-origin="ai">
+      <div class="card-head">
+        <div class="num">23</div>
+        <div class="titles">
+          <h2>给工作区配聊天 Bot，在聊天软件里派活</h2>
+          <div class="badges">
+            <span class="tag">聊天 Bot</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">给工作区配一个 Bot，接入微信、飞书、Telegram 等聊天工具，发消息就能安排任务、收结果。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">不想每次都打开电脑客户端，希望在聊天软件里直接给 Agent 发消息。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">给这个工作区配置一个 Bot，接到飞书（或 Telegram），我发消息就能安排任务，完成后在聊天里回复我。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>给工作区配置 Bot</span></li>
+            <li><span class="flow-dot">2</span><span>绑定一个聊天渠道</span></li>
+            <li><span class="flow-dot">3</span><span>在聊天里发消息，Bot 转给 Agent 并回报结果</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>每个工作区最多配置一个 Bot。</li>
+            <li>Bot 权限有限，涉及敏感操作仍需要你确认。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" id="u24" data-cat="connect" data-origin="ai">
+      <div class="card-head">
+        <div class="num">24</div>
+        <div class="titles">
+          <h2>只分享一个工作区给同事，不用开放整台电脑</h2>
+          <div class="badges">
+            <span class="tag">分享协作</span>
+            <span class="origin ai">AI 补充</span>
+          </div>
+        </div>
+      </div>
+      <p class="summary">把单个工作区或项目分享给指定的人或群组，对方就能进来一起看、一起操作。</p>
+
+      <div class="blk">
+        <div class="label">场景</div>
+        <p class="scenario">想和同事协作某个项目，但不想把电脑上的其他工作区都开放。</p>
+      </div>
+
+      <div class="blk">
+        <div class="label">你可以这样说</div>
+        <div class="bubble">
+          <p class="prompt-text">操作型：在分享设置里选择「工作区」范围，选中要分享的工作区，再指定成员或群组发出邀请。</p>
+          <button class="copy-btn" type="button">复制提示词</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="label">发生了什么</div>
+        <ol class="flow">
+            <li><span class="flow-dot">1</span><span>选择分享范围（工作区 / 项目 / 整机）</span></li>
+            <li><span class="flow-dot">2</span><span>指定成员或群组</span></li>
+            <li><span class="flow-dot">3</span><span>对方接受邀请后连接进来协作</span></li>
+        </ol>
+      </div>
+
+      <div class="blk">
+        <div class="label">关键点</div>
+        <ul class="points">
+            <li>分享范围选最小够用的那个。</li>
+            <li>不想继续协作时，可以随时撤销分享授权。</li>
+        </ul>
+      </div>
+    </article>
+  </main>
 
   <footer>
-    <p>整理自个人日常使用经验，并非 AIT 官方文档；不同版本的界面与按钮可能略有差异，核心是提示词里的思路。</p>
+    <p>前 4 条整理自个人日常使用经验，其余 20 条为 AI 补充建议，并非 AIT 官方文档；不同版本的界面与按钮可能略有差异，核心是提示词里的思路。</p>
   </footer>
 </div>
 
 <script>
-  document.querySelectorAll('.copy-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var bubble = btn.closest('.bubble');
-      var text = bubble.querySelector('.prompt-text').innerText;
-      function done() {
-        var old = btn.textContent;
-        btn.textContent = '已复制';
-        btn.classList.add('copied');
-        setTimeout(function () { btn.textContent = old; btn.classList.remove('copied'); }, 1600);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, fallback);
-      } else {
-        fallback();
-      }
-      function fallback() {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-        done();
-      }
+  (function () {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var f = btn.getAttribute('data-filter');
+        btns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+        cards.forEach(function (card) {
+          var show = f === 'all' || card.getAttribute('data-cat') === f;
+          card.classList.toggle('hidden', !show);
+        });
+      });
     });
-  });
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.closest('.bubble').querySelector('.prompt-text').innerText;
+        function done() {
+          var old = btn.textContent;
+          btn.textContent = '已复制';
+          btn.classList.add('copied');
+          setTimeout(function () { btn.textContent = old; btn.classList.remove('copied'); }, 1600);
+        }
+        function fallback() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+    });
+  })();
 </script>
 </body>
 </html>
