@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { diagrams } from "./diagrams.mjs";
 
 const usages = JSON.parse(readFileSync(new URL("./usages.json", import.meta.url), "utf8"));
 
@@ -31,9 +32,6 @@ const filters = Object.entries(categories)
 const renderCard = (u, i) => {
     const num = String(i + 1).padStart(2, "0");
     const originLabel = u.origin === "user" ? "亲测" : "AI 补充";
-    const flow = u.flow
-      .map((step, idx) => `<li><span class="flow-dot">${idx + 1}</span><span>${esc(step)}</span></li>`)
-      .join("\n            ");
     const points = u.points.map((p) => `<li>${esc(p)}</li>`).join("\n            ");
     return `<article class="card" id="${u.id}" data-cat="${u.category}" data-origin="${u.origin}">
       <div class="card-head">
@@ -63,9 +61,7 @@ const renderCard = (u, i) => {
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            ${flow}
-        </ol>${u.loop ? `\n        <div class="loop-note">${esc(u.loop)}</div>` : ""}
+        ${diagrams[u.id]}
       </div>
 
       <div class="blk">
@@ -219,23 +215,119 @@ const html = `<!DOCTYPE html>
   .copy-btn:hover { background: #fff; }
   .copy-btn.copied { color: var(--accent); border-color: var(--accent); }
 
-  .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
-  .flow li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; line-height: 1.55; color: #374151; }
-  .flow-dot {
-    flex: none; width: 20px; height: 20px; border-radius: 50%; margin-top: 1px;
-    display: grid; place-items: center; font-family: var(--mono);
-    font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+  /* ---------- Flow diagrams ---------- */
+  .diagram {
+    background: #faf8f3; border: 1px dashed #d8d0bf; border-radius: 14px;
+    padding: 12px 10px; display: flex; flex-direction: column; gap: 3px;
   }
-  .flow li + li { position: relative; padding-top: 6px; }
-  .flow li + li::before {
-    content: "↓"; position: absolute; left: 5px; top: -9px;
-    color: #bcb39f; font-size: 12px; line-height: 1;
+  .darrow {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    color: #b3a892; font-size: 11px; line-height: 1.1; min-height: 15px;
   }
-  .flow li + li > span:last-child { padding-left: 0; }
-  .loop-note {
-    margin-top: 7px; font-size: 12.5px; color: var(--accent);
-    background: var(--accent-soft); border-radius: 8px; padding: 5px 9px; text-align: center; font-weight: 600;
+  .darrow span { font-size: 10.5px; color: #7c8594; background: #faf8f3; padding: 0 5px; }
+  .darrow::after { content: "↓"; font-size: 13px; line-height: 1; }
+  .darrow.h::after { content: "→"; }
+  .drow { display: flex; align-items: stretch; gap: 4px; }
+  .drow > .dnode, .drow > .dtl-node { flex: 1; }
+  .drow > .darrow { flex-direction: column; align-self: center; min-width: 22px; }
+  .darrow.h span { display: none; }
+  .drow > .darrow.h span { display: block; }
+  .dnode {
+    background: #fff; border: 1px solid #e2dbcd; border-radius: 10px;
+    padding: 7px 7px; text-align: center; min-width: 0;
   }
+  .dnode b { display: block; font-size: 12px; font-weight: 700; line-height: 1.4; }
+  .dnode span { display: block; margin-top: 1px; font-size: 10.5px; line-height: 1.45; color: #6b7280; }
+  .dnode.accent { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, white); }
+  .dnode.accent b { color: var(--accent); }
+  .dnode.good { background: #e9f6f2; border-color: #b9e0d5; }
+  .dnode.good b { color: #0b5d55; }
+  .dnode.warn { background: #fff1e6; border-color: #f4cfa8; }
+  .dnode.warn b { color: #9a3d06; }
+  .dnode.ghost { background: #f5f3ee; border-style: dashed; color: #6b7280; }
+  .dnode.ghost b { color: #6b7280; font-weight: 600; }
+  .dgrid { display: grid; gap: 6px; align-items: start; }
+  .dgrid.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dgrid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dpath-label {
+    font-size: 10px; font-weight: 700; text-align: center; margin-bottom: 3px;
+    color: var(--accent); letter-spacing: .04em;
+  }
+  .dpath-label.good { color: #0b7a6c; }
+  .dpath-label.bad { color: #9a3d06; }
+  .dpath {
+    border: 1px solid #e7e1d5; border-radius: 11px; padding: 6px;
+    background: rgba(255,255,255,.45);
+  }
+  .dgate {
+    align-self: center; background: #fff; border: 1.5px solid var(--accent);
+    color: var(--accent); font-weight: 700; font-size: 11px;
+    padding: 3px 12px; border-radius: 999px; text-align: center;
+  }
+  .dloop {
+    position: relative; border: 1.5px dashed var(--accent); border-radius: 12px;
+    padding: 12px 7px 8px; margin-top: 3px;
+    background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+  }
+  .dloop-tag {
+    position: absolute; top: -9px; left: 10px; background: #faf8f3;
+    padding: 0 6px; font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap;
+  }
+  .dnote {
+    margin-top: 6px; font-size: 10.5px; line-height: 1.5; font-weight: 600;
+    text-align: center; color: var(--accent);
+    background: var(--accent-soft); border-radius: 8px; padding: 4px 8px;
+  }
+  .dchips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+  .dchip {
+    font-size: 10.5px; line-height: 1.7; color: #4b5563; white-space: nowrap;
+    background: #fff; border: 1px solid #e2dbcd; border-radius: 6px; padding: 1px 7px;
+  }
+  .dboundary {
+    position: relative; border: 1.5px solid var(--accent); border-radius: 12px;
+    padding: 12px 8px 8px; background: color-mix(in srgb, var(--accent-soft) 50%, white);
+  }
+  .dboundary-tag {
+    position: absolute; top: -9px; left: 10px; background: #faf8f3; padding: 0 6px;
+    font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap;
+  }
+  .dlanes { display: flex; flex-direction: column; gap: 5px; }
+  .dlane { display: flex; align-items: stretch; gap: 6px; }
+  .dlane-label {
+    flex: none; width: 50px; display: flex; align-items: center; justify-content: flex-end;
+    font-size: 10px; font-weight: 700; color: var(--accent); text-align: right; line-height: 1.3;
+  }
+  .dlane > .dnode, .dlane > .drow { flex: 1; }
+  .dhost { border: 1.5px solid var(--accent); border-radius: 12px; padding: 8px; background: #fff; }
+  .dhost-tag {
+    font-size: 10px; font-weight: 700; color: var(--accent);
+    letter-spacing: .05em; margin-bottom: 5px;
+  }
+  .dtimeline { display: flex; align-items: stretch; gap: 0; }
+  .dtl-node { flex: 1; min-width: 0; }
+  .dtl-node .dnode { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .dtl-line {
+    flex: none; width: 80px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; position: relative; padding-top: 0;
+  }
+  .dtl-line::before {
+    content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 1.5px;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 8px);
+    opacity: .55;
+  }
+  .dtl-line::after {
+    content: "→"; position: relative; z-index: 1; color: var(--accent);
+    font-size: 12px; line-height: 1; background: #faf8f3; padding: 0 2px;
+  }
+  .dtl-line span {
+    position: relative; z-index: 1; margin-top: 3px; max-width: 76px;
+    font-size: 10px; line-height: 1.3; text-align: center; color: #7c8594;
+    background: #faf8f3; padding: 0 2px;
+  }
+  .dtimeline.compact .dtl-line { width: 62px; }
+  .dtimeline.compact .dtl-line span { max-width: 60px; }
+  .dtimeline.compact .dnode b { font-size: 11px; }
+  .dtimeline.compact .dnode span { font-size: 9.5px; }
 
   .points { list-style: none; padding: 0; margin: 0; }
   .points li { position: relative; padding-left: 18px; font-size: 13.5px; color: #374151; line-height: 1.65; }

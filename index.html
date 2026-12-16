@@ -135,23 +135,119 @@
   .copy-btn:hover { background: #fff; }
   .copy-btn.copied { color: var(--accent); border-color: var(--accent); }
 
-  .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
-  .flow li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; line-height: 1.55; color: #374151; }
-  .flow-dot {
-    flex: none; width: 20px; height: 20px; border-radius: 50%; margin-top: 1px;
-    display: grid; place-items: center; font-family: var(--mono);
-    font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+  /* ---------- Flow diagrams ---------- */
+  .diagram {
+    background: #faf8f3; border: 1px dashed #d8d0bf; border-radius: 14px;
+    padding: 12px 10px; display: flex; flex-direction: column; gap: 3px;
   }
-  .flow li + li { position: relative; padding-top: 6px; }
-  .flow li + li::before {
-    content: "↓"; position: absolute; left: 5px; top: -9px;
-    color: #bcb39f; font-size: 12px; line-height: 1;
+  .darrow {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    color: #b3a892; font-size: 11px; line-height: 1.1; min-height: 15px;
   }
-  .flow li + li > span:last-child { padding-left: 0; }
-  .loop-note {
-    margin-top: 7px; font-size: 12.5px; color: var(--accent);
-    background: var(--accent-soft); border-radius: 8px; padding: 5px 9px; text-align: center; font-weight: 600;
+  .darrow span { font-size: 10.5px; color: #7c8594; background: #faf8f3; padding: 0 5px; }
+  .darrow::after { content: "↓"; font-size: 13px; line-height: 1; }
+  .darrow.h::after { content: "→"; }
+  .drow { display: flex; align-items: stretch; gap: 4px; }
+  .drow > .dnode, .drow > .dtl-node { flex: 1; }
+  .drow > .darrow { flex-direction: column; align-self: center; min-width: 22px; }
+  .darrow.h span { display: none; }
+  .drow > .darrow.h span { display: block; }
+  .dnode {
+    background: #fff; border: 1px solid #e2dbcd; border-radius: 10px;
+    padding: 7px 7px; text-align: center; min-width: 0;
   }
+  .dnode b { display: block; font-size: 12px; font-weight: 700; line-height: 1.4; }
+  .dnode span { display: block; margin-top: 1px; font-size: 10.5px; line-height: 1.45; color: #6b7280; }
+  .dnode.accent { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, white); }
+  .dnode.accent b { color: var(--accent); }
+  .dnode.good { background: #e9f6f2; border-color: #b9e0d5; }
+  .dnode.good b { color: #0b5d55; }
+  .dnode.warn { background: #fff1e6; border-color: #f4cfa8; }
+  .dnode.warn b { color: #9a3d06; }
+  .dnode.ghost { background: #f5f3ee; border-style: dashed; color: #6b7280; }
+  .dnode.ghost b { color: #6b7280; font-weight: 600; }
+  .dgrid { display: grid; gap: 6px; align-items: start; }
+  .dgrid.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dgrid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dpath-label {
+    font-size: 10px; font-weight: 700; text-align: center; margin-bottom: 3px;
+    color: var(--accent); letter-spacing: .04em;
+  }
+  .dpath-label.good { color: #0b7a6c; }
+  .dpath-label.bad { color: #9a3d06; }
+  .dpath {
+    border: 1px solid #e7e1d5; border-radius: 11px; padding: 6px;
+    background: rgba(255,255,255,.45);
+  }
+  .dgate {
+    align-self: center; background: #fff; border: 1.5px solid var(--accent);
+    color: var(--accent); font-weight: 700; font-size: 11px;
+    padding: 3px 12px; border-radius: 999px; text-align: center;
+  }
+  .dloop {
+    position: relative; border: 1.5px dashed var(--accent); border-radius: 12px;
+    padding: 12px 7px 8px; margin-top: 3px;
+    background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+  }
+  .dloop-tag {
+    position: absolute; top: -9px; left: 10px; background: #faf8f3;
+    padding: 0 6px; font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap;
+  }
+  .dnote {
+    margin-top: 6px; font-size: 10.5px; line-height: 1.5; font-weight: 600;
+    text-align: center; color: var(--accent);
+    background: var(--accent-soft); border-radius: 8px; padding: 4px 8px;
+  }
+  .dchips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+  .dchip {
+    font-size: 10.5px; line-height: 1.7; color: #4b5563; white-space: nowrap;
+    background: #fff; border: 1px solid #e2dbcd; border-radius: 6px; padding: 1px 7px;
+  }
+  .dboundary {
+    position: relative; border: 1.5px solid var(--accent); border-radius: 12px;
+    padding: 12px 8px 8px; background: color-mix(in srgb, var(--accent-soft) 50%, white);
+  }
+  .dboundary-tag {
+    position: absolute; top: -9px; left: 10px; background: #faf8f3; padding: 0 6px;
+    font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap;
+  }
+  .dlanes { display: flex; flex-direction: column; gap: 5px; }
+  .dlane { display: flex; align-items: stretch; gap: 6px; }
+  .dlane-label {
+    flex: none; width: 50px; display: flex; align-items: center; justify-content: flex-end;
+    font-size: 10px; font-weight: 700; color: var(--accent); text-align: right; line-height: 1.3;
+  }
+  .dlane > .dnode, .dlane > .drow { flex: 1; }
+  .dhost { border: 1.5px solid var(--accent); border-radius: 12px; padding: 8px; background: #fff; }
+  .dhost-tag {
+    font-size: 10px; font-weight: 700; color: var(--accent);
+    letter-spacing: .05em; margin-bottom: 5px;
+  }
+  .dtimeline { display: flex; align-items: stretch; gap: 0; }
+  .dtl-node { flex: 1; min-width: 0; }
+  .dtl-node .dnode { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .dtl-line {
+    flex: none; width: 80px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; position: relative; padding-top: 0;
+  }
+  .dtl-line::before {
+    content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 1.5px;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 8px);
+    opacity: .55;
+  }
+  .dtl-line::after {
+    content: "→"; position: relative; z-index: 1; color: var(--accent);
+    font-size: 12px; line-height: 1; background: #faf8f3; padding: 0 2px;
+  }
+  .dtl-line span {
+    position: relative; z-index: 1; margin-top: 3px; max-width: 76px;
+    font-size: 10px; line-height: 1.3; text-align: center; color: #7c8594;
+    background: #faf8f3; padding: 0 2px;
+  }
+  .dtimeline.compact .dtl-line { width: 62px; }
+  .dtimeline.compact .dtl-line span { max-width: 60px; }
+  .dtimeline.compact .dnode b { font-size: 11px; }
+  .dtimeline.compact .dnode span { font-size: 9.5px; }
 
   .points { list-style: none; padding: 0; margin: 0; }
   .points li { position: relative; padding-left: 18px; font-size: 13.5px; color: #374151; line-height: 1.65; }
@@ -235,11 +331,14 @@
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>你用一句话创建计划</span></li>
-            <li><span class="flow-dot">2</span><span>每天早上 9:00 自动执行检查</span></li>
-            <li><span class="flow-dot">3</span><span>正常 → 计划自动结束，不打扰；异常 → 保留任务并通知你</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>创建计划</b><span>每天 09:00 自动巡检</span></div>
+    <div class="darrow"></div>
+    <div class="dnode "><b>执行检查</b><span>家庭网络状态</span></div>
+    <div class="darrow"></div>
+    <div class="dgate">有异常吗？</div>
+    <div class="dgrid g2"><div class="dpath"><div class="dpath-label good">正常</div><div class="dnode good"><b>✓ 计划自动结束</b><span>不通知、不打扰</span></div></div><div class="dpath"><div class="dpath-label bad">异常</div><div class="dnode warn"><b>! 保留任务</b><span>通知你确认 / 处理</span></div></div></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -285,11 +384,12 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>当前讨论（上下文变长或已收敛）</span></li>
-            <li><span class="flow-dot">2</span><span>分支：新建 Agent，继承讨论背景与结论</span></li>
-            <li><span class="flow-dot">3</span><span>继续处理剩余任务（可换更强模型）</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>当前讨论</b><span>上下文太长 / 方案已满意</span></div>
+    <div class="darrow"><span>用分支，不是从零重开</span></div>
+    <div class="dgrid g2"><div class="dpath"><div class="dnode accent"><b>新 Agent</b><span>继承背景与结论 → 继续干活</span></div></div><div class="dpath"><div class="dnode ghost"><b>原讨论保留</b><span>随时可以回看</span></div></div></div>
+    <div class="dnote">新会话更轻、更专注，也可以顺便换更强的模型</div>
+  </div>
       </div>
 
       <div class="blk">
@@ -331,12 +431,18 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>执行 Agent：正在做事 / 出了方案</span></li>
-            <li><span class="flow-dot">2</span><span>审核 Agent：读取方案、提出意见</span></li>
-            <li><span class="flow-dot">3</span><span>修改后复审，审核通过 → 才进入下一步</span></li>
-        </ol>
-        <div class="loop-note">未通过 ↺ 继续修改再审，直到通过</div>
+        <div class="diagram">
+    <div class="dloop"><span class="dloop-tag">循环审核</span><div class="drow">
+        <div class="dnode accent"><b>执行 Agent</b><span>做事 / 出方案</span></div>
+        <div class="darrow h"></div>
+        <div class="dnode "><b>审核 Agent</b><span>读方案 · 提意见</span></div>
+      </div>
+      <div class="dnote">↺ 不通过：退回修改，再审核，直到通过</div></div>
+    <div class="darrow"></div>
+    <div class="dgate">审核通过？</div>
+    <div class="darrow"><span>通过</span></div>
+    <div class="dnode good"><b>✓ 才进入下一步</b><span>执行与审核职责分开</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -377,11 +483,16 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>当前 Agent 暂停（等回复 / 今天先停）</span></li>
-            <li><span class="flow-dot">2</span><span>创建计划：明天早上 9:00 续跑</span></li>
-            <li><span class="flow-dot">3</span><span>到点自动唤醒同一个 Agent，带着原上下文继续处理</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dtimeline">
+      <div class="dtl-node"><div class="dnode accent"><b>当前 Agent</b><span>暂停，等明天</span></div></div>
+      <div class="dtl-line"><span>创建一次性计划</span></div>
+      <div class="dtl-node"><div class="dnode ghost"><b>等待到 09:00</b><span>不用你记着</span></div></div>
+      <div class="dtl-line"><span>到点自动唤醒</span></div>
+      <div class="dtl-node"><div class="dnode good"><b>同一个 Agent</b><span>带原上下文继续</span></div></div>
+    </div>
+    <div class="dnote">计划到点回到原 Agent 的上下文，不用从头交代</div>
+  </div>
       </div>
 
       <div class="blk">
@@ -430,11 +541,18 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>从 main 创建独立的 worktree</span></li>
-            <li><span class="flow-dot">2</span><span>Agent 在隔离目录里修改并测试</span></li>
-            <li><span class="flow-dot">3</span><span>查看 diff，满意后再合并</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode ghost"><b>main 当前目录</b><span>不受影响</span></div>
+    <div class="darrow"><span>拉一个独立工作区</span></div>
+    
+    <div class="dgrid g2">
+      <div class="dpath-label">隔离副本</div>
+      <div class="dpath-label">原目录保持原样</div>
+      <div class="dnode accent"><b>worktree 分区</b><span>Agent 在这里修改 + 跑测试</span></div>
+      <div class="dnode ghost"><b>main 保持干净</b><span>不改动、不影响当前开发</span></div>
+    </div>
+    <div class="dnote">合并前先看 diff，满意后再合并并归档 worktree</div>
+  </div>
       </div>
 
       <div class="blk">
@@ -478,13 +596,20 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>规划根因和修改方案</span></li>
-            <li><span class="flow-dot">2</span><span>worktree 里修改代码</span></li>
-            <li><span class="flow-dot">3</span><span>运行验证命令</span></li>
-            <li><span class="flow-dot">4</span><span>失败自动修复（最多 5 轮）</span></li>
-            <li><span class="flow-dot">5</span><span>通过：交证据；超限：停下报告卡点</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>先规划根因和修改方案</b><span>写入工作区记事本</span></div>
+    <div class="darrow"></div>
+    <div class="dloop"><span class="dloop-tag">自动循环 · 最多 5 轮</span><div class="drow">
+        <div class="dnode "><b>修改代码</b><span>worktree</span></div>
+        <div class="darrow h"></div>
+        <div class="dnode "><b>运行测试 + lint</b></div>
+        <div class="darrow h"></div>
+        <div class="dgate">全绿？</div>
+      </div>
+      <div class="dnote">↺ 失败：按报错继续修</div></div>
+    <div class="darrow"></div>
+    <div class="dgrid g2"><div class="dpath"><div class="dnode good"><b>✓ 交 diff + 测试证据</b><span>全部通过</span></div></div><div class="dpath"><div class="dnode warn"><b>! 停下报告卡点</b><span>5 轮仍失败，不硬改</span></div></div></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -525,11 +650,16 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>创建一个只读工作区</span></li>
-            <li><span class="flow-dot">2</span><span>Agent 阅读、搜索、分析</span></li>
-            <li><span class="flow-dot">3</span><span>返回报告，原目录保持原样</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dboundary"><span class="dboundary-tag">只读工作区 · 机制上禁止写文件</span><div class="drow">
+        <div class="dnode "><b>代码 / 文档</b><span>原目录文件</span></div>
+        <div class="darrow h"></div>
+        <div class="dnode accent"><b>Agent 阅读分析</b><span>搜索 · 查调用链</span></div>
+        <div class="darrow h"></div>
+        <div class="dnode good"><b>输出报告</b><span>结论 + 证据</span></div>
+      </div></div>
+    <div class="dnote">全程不改任何文件：调研、审查、排障都能放心用</div>
+  </div>
       </div>
 
       <div class="blk">
@@ -573,12 +703,16 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>实现 Agent 开发并自测</span></li>
-            <li><span class="flow-dot">2</span><span>只读审查 Agent 挑错，不通过就打回（最多 3 轮）</span></li>
-            <li><span class="flow-dot">3</span><span>验证 Agent 跑集成和回归测试</span></li>
-            <li><span class="flow-dot">4</span><span>全部通过才汇总结果</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>① 实现 Agent</b><span>worktree 开发 + 自测</span></div>
+    <div class="darrow"></div>
+    <div class="dloop"><span class="dloop-tag">质量门禁 · 最多 3 轮</span><div class="dnode "><b>② 只读审查 Agent</b><span>只看 diff 和测试结果挑问题</span></div>
+      <div class="dnote">↺ 不通过：把具体意见发回实现 Agent 重做</div></div>
+    <div class="darrow"><span>审查通过</span></div>
+    <div class="dnode "><b>③ 验证 Agent</b><span>干净环境跑集成 + 回归</span></div>
+    <div class="darrow"></div>
+    <div class="dnode good"><b>✓ 全部通过才汇总</b><span>任一阶段连续两轮不过 → 停下报告</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -621,12 +755,19 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>建 3 个 worktree，3 个模型并行实现</span></li>
-            <li><span class="flow-dot">2</span><span>各自运行同一套验证</span></li>
-            <li><span class="flow-dot">3</span><span>汇总测试、改动范围、风险对比</span></li>
-            <li><span class="flow-dot">4</span><span>你确认后合并其一，其余归档</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>同一个需求</b><span>同任务描述 + 同验证标准</span></div>
+    <div class="darrow"><span>并行开 3 个 worktree</span></div>
+    <div class="dlanes">
+      <div class="dlane"><span class="dlane-label">模型 A</span><div class="dnode "><b>worktree 1</b><span>独立实现 + 自测</span></div></div>
+      <div class="dlane"><span class="dlane-label">模型 B</span><div class="dnode "><b>worktree 2</b><span>独立实现 + 自测</span></div></div>
+      <div class="dlane"><span class="dlane-label">模型 C</span><div class="dnode "><b>worktree 3</b><span>独立实现 + 自测</span></div></div>
+    </div>
+    <div class="darrow"><span>同一套测试</span></div>
+    <div class="dnode "><b>对比表：测试是否全绿 · 改动范围 · 风险 · 思路</b></div>
+    <div class="darrow"></div>
+    <div class="dnode good"><b>你确认后合并 1 个</b><span>其余 worktree 保留 / 归档</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -671,13 +812,17 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>凌晨 2:00 定时触发</span></li>
-            <li><span class="flow-dot">2</span><span>扫描可维护项并分类</span></li>
-            <li><span class="flow-dot">3</span><span>分批在 worktree 修改并测试</span></li>
-            <li><span class="flow-dot">4</span><span>失败批次丢弃并记录，全绿批次保留</span></li>
-            <li><span class="flow-dot">5</span><span>汇总清单和分支等你审</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="drow">
+      <div class="dnode accent"><b>02:00 定时触发</b><span>夜间批处理</span></div>
+      <div class="darrow h"></div>
+      <div class="dnode "><b>扫描可维护项</b><span>依赖补丁 · lint · 死链</span></div>
+    </div>
+    <div class="darrow"><span>每类单独开 worktree</span></div>
+    <div class="dgrid g2"><div class="dnode good"><b>✓ 测试全绿</b><span>保留批次 + 分支</span></div><div class="dnode warn"><b>✗ 测试失败</b><span>放弃该批 + 记录原因</span></div></div>
+    <div class="darrow"></div>
+    <div class="dgrid g2"><div class="dpath"><div class="dnode "><b>汇总清单和分支名</b><span>等你审核，不自动合并</span></div></div><div class="dpath"><div class="dnode ghost"><b>没有可做项</b><span>静默结束，不通知</span></div></div></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -722,12 +867,20 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>定时巡检开放 PR 的 CI 状态</span></li>
-            <li><span class="flow-dot">2</span><span>抓取失败日志并分类原因</span></li>
-            <li><span class="flow-dot">3</span><span>可修复：worktree 修复并复跑（最多 2 次）</span></li>
-            <li><span class="flow-dot">4</span><span>仍失败或需决策：通知你并附诊断</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>每 2 小时巡检</b><span>开放 PR 的 CI 状态</span></div>
+    <div class="darrow"></div>
+    <div class="dgate">有失败的 PR？</div>
+    <div class="dgrid g2"><div class="dpath"><div class="dnode good"><b>✓ 全部正常</b><span>本次不通知</span></div></div><div class="dpath"><div class="dnode warn"><b>读失败日志分类</b><span>抖动 / 不稳定 / 代码问题</span></div></div></div>
+    <div class="darrow"><span>需要修复</span></div>
+    <div class="dloop"><span class="dloop-tag">最多自动修复 2 次</span><div class="drow">
+        <div class="dnode "><b>worktree 修复</b><span>推送修复提交</span></div>
+        <div class="darrow h"></div>
+        <div class="dnode "><b>触发 CI 并跟踪结果</b></div>
+      </div></div>
+    <div class="darrow"></div>
+    <div class="dgrid g2"><div class="dpath"><div class="dnode good"><b>✓ 绿灯</b><span>继续监控</span></div></div><div class="dpath"><div class="dnode warn"><b>! 仍失败：通知你</b><span>附日志摘要、已尝试方案</span></div></div></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -772,12 +925,13 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>只用只读方式收集日志、指标和部署记录</span></li>
-            <li><span class="flow-dot">2</span><span>串起时间线和最近变更</span></li>
-            <li><span class="flow-dot">3</span><span>形成根因假设并附上证据</span></li>
-            <li><span class="flow-dot">4</span><span>输出诊断报告和待确认处置清单</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dboundary"><span class="dboundary-tag">只读边界 · 禁止写操作 / 重启 / 打印密钥</span><div class="dgrid g3"><div class="dnode ghost"><b>日志</b></div><div class="dnode ghost"><b>指标</b></div><div class="dnode ghost"><b>最近部署记录</b></div></div>
+      <div class="darrow"><span>只读收集</span></div>
+      <div class="dnode accent"><b>只读诊断 Agent</b><span>串时间线 · 关联最近变更</span></div></div>
+    <div class="darrow"><span>输出报告，不执行处置</span></div>
+    <div class="dgrid g3"><div class="dnode good"><b>时间线 + 证据链</b></div><div class="dnode good"><b>根因 + 2-3 个待验证假设</b></div><div class="dnode warn"><b>待确认处置建议</b><span>由你决定是否执行</span></div></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -822,13 +976,21 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>读记事本和现有文档</span></li>
-            <li><span class="flow-dot">2</span><span>回顾会话与提交记录</span></li>
-            <li><span class="flow-dot">3</span><span>对照代码核实事实</span></li>
-            <li><span class="flow-dot">4</span><span>更新文档、待办和风险清单</span></li>
-            <li><span class="flow-dot">5</span><span>你审过 diff 后再合并</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>每次接手先读记事本和 doc/</b><span>长期项目管家</span></div>
+    <div class="darrow"></div>
+    <div class="dloop"><span class="dloop-tag">持续沉淀</span><div class="drow">
+        <div class="dnode "><b>回顾会话 + git 提交</b><span>最近一周</span></div>
+        <div class="darrow h"></div>
+        <div class="dnode "><b>提炼决策 / 踩坑 / 约定</b></div>
+        <div class="darrow h"></div>
+        <div class="dnode "><b>对照代码核实</b><span>只留仍成立的现状</span></div>
+      </div></div>
+    <div class="darrow"></div>
+    <div class="dnode "><b>更新文档 · 待办 · 风险清单</b></div>
+    <div class="darrow"></div>
+    <div class="dnode good"><b>给你看 diff</b><span>确认后才合并</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -873,12 +1035,15 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>按主版本和依赖关系拆成小批</span></li>
-            <li><span class="flow-dot">2</span><span>worktree 里升级并跑测试构建</span></li>
-            <li><span class="flow-dot">3</span><span>通过保留，失败自动回滚记录</span></li>
-            <li><span class="flow-dot">4</span><span>汇总可合并批次与需人工项</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>一批依赖更新清单</b><span>几十个包</span></div>
+    <div class="darrow"></div>
+    <div class="dnode "><b>按主版本和依赖拆分小批</b><span>每批最多 3 个包 · 独立 worktree</span></div>
+    <div class="darrow"><span>每批单独测试 + 构建</span></div>
+    <div class="dgrid g2"><div class="dnode good"><b>✓ 通过</b><span>保留 + 记录测试证据</span></div><div class="dnode warn"><b>✗ 失败</b><span>回滚该批 + 记录原因</span></div></div>
+    <div class="darrow"></div>
+    <div class="dnode "><b>汇总结果</b><span>可合并批次 · 失败原因 · 建议人工处理项</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -924,13 +1089,18 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>worktree 修改前端代码</span></li>
-            <li><span class="flow-dot">2</span><span>后台终端启动本地服务</span></li>
-            <li><span class="flow-dot">3</span><span>内置浏览器跑关键路径并截图</span></li>
-            <li><span class="flow-dot">4</span><span>发现报错就修复并重新验证</span></li>
-            <li><span class="flow-dot">5</span><span>全流程通过后交截图并停服务</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dloop"><span class="dloop-tag">端到端验收闭环</span><div class="drow">
+        <div class="dnode accent"><b>worktree 改代码</b></div>
+        <div class="darrow h"></div>
+        <div class="dnode "><b>后台起服务</b><span>本地端口</span></div>
+        <div class="darrow h"></div>
+        <div class="dnode "><b>内置浏览器验证</b><span>首页 / 登录 / 主流程 / 移动端</span></div>
+      </div>
+      <div class="dnote">↺ 有控制台报错或页面问题：修复后重新验证</div></div>
+    <div class="darrow"><span>全部通过</span></div>
+    <div class="dnode good"><b>✓ 交截图 + 控制台结果 + 改动摘要</b><span>顺手停掉本地服务</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -975,13 +1145,16 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>3 个子 Agent 分工收集资料</span></li>
-            <li><span class="flow-dot">2</span><span>汇总初稿</span></li>
-            <li><span class="flow-dot">3</span><span>事实核查 Agent 逐条查引用和证据</span></li>
-            <li><span class="flow-dot">4</span><span>高风险错误退回（最多 3 轮）</span></li>
-            <li><span class="flow-dot">5</span><span>输出带引用的最终报告</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>调研主题</b></div>
+    <div class="darrow"><span>开 3 个子 Agent 分工</span></div>
+    <div class="dgrid g3"><div class="dnode ghost"><b>官方资料</b></div><div class="dnode ghost"><b>社区实践</b></div><div class="dnode ghost"><b>反例与局限</b></div></div>
+    <div class="darrow"><span>汇总初稿</span></div>
+    <div class="dloop"><span class="dloop-tag">核查门禁 · 最多 3 轮</span><div class="dnode "><b>事实核查 Agent</b><span>逐条查引用真实性 · 过时信息 · 证据是否匹配</span></div>
+      <div class="dnote">↺ 发现高风险错误：退回修改</div></div>
+    <div class="darrow"></div>
+    <div class="dnode good"><b>最终报告</b><span>带链接引用 + 单列「争议与证据」</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -1027,12 +1200,16 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>汇总变更并标出高风险改动</span></li>
-            <li><span class="flow-dot">2</span><span>检查迁移、配置、密钥和回滚方案</span></li>
-            <li><span class="flow-dot">3</span><span>运行受影响测试并记录退出码</span></li>
-            <li><span class="flow-dot">4</span><span>有阻断项：停下等你确认；全通过：输出结论和发布说明</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>本次发布</b><span>逐项给结论和证据</span></div>
+    <div class="darrow"></div>
+    <div class="dchips">
+      <span class="dchip">变更汇总</span><span class="dchip">迁移可回滚</span><span class="dchip">配置齐全</span><span class="dchip">无密钥泄露</span><span class="dchip">回滚步骤</span><span class="dchip">受影响测试</span>
+    </div>
+    <div class="darrow"></div>
+    <div class="dgate">有阻断项？</div>
+    <div class="dgrid g2"><div class="dpath"><div class="dnode warn"><b>! 停下列阻断清单</b><span>等你确认，不带过</span></div></div><div class="dpath"><div class="dnode good"><b>✓ 输出「可发布」结论</b><span>附发布说明草稿</span></div></div></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -1077,12 +1254,19 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>拆解任务并标注难度和验收方式</span></li>
-            <li><span class="flow-dot">2</span><span>低难度派便宜子 Agent 并行，高难度用强模型</span></li>
-            <li><span class="flow-dot">3</span><span>主 Agent 复核所有产出</span></li>
-            <li><span class="flow-dot">4</span><span>记录模型用量，连续失败两次就停下汇报</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>拆解任务</b><span>每个子任务标难度 + 验证方式</span></div>
+    <div class="darrow"><span>按难度分流</span></div>
+    <div class="dlanes">
+      <div class="dlane"><span class="dlane-label">低难度</span><div class="dnode "><b>便宜快速的子 Agent</b><span>边界清晰 · 并行做</span></div></div>
+      <div class="dlane"><span class="dlane-label">中难度</span><div class="dnode "><b>普通模型</b><span>常规实现</span></div></div>
+      <div class="dlane"><span class="dlane-label">高难度</span><div class="dnode "><b>强模型 + 高思考</b><span>关键设计 / 最终审查</span></div></div>
+    </div>
+    <div class="darrow"></div>
+    <div class="dnode "><b>主 Agent 复核所有产出</b><span>不直接拼接便宜模型结果</span></div>
+    <div class="darrow"></div>
+    <div class="dgrid g2"><div class="dpath"><div class="dnode good"><b>继续推进</b><span>记录各阶段模型和耗时</span></div></div><div class="dpath"><div class="dnode warn"><b>! 连续失败 2 次</b><span>停下汇报，不再扩张</span></div></div></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -1128,13 +1312,21 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>定时巡检多个信号源</span></li>
-            <li><span class="flow-dot">2</span><span>按阈值和连续次数过滤噪音</span></li>
-            <li><span class="flow-dot">3</span><span>按级别处理：日报 / 即时通知 / 夜间静默</span></li>
-            <li><span class="flow-dot">4</span><span>恢复后发恢复说明</span></li>
-            <li><span class="flow-dot">5</span><span>定期复盘是否简化计划</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="drow">
+      <div class="dnode accent"><b>定时巡检多源</b><span>xxx / yyy / zzz</span></div>
+      <div class="darrow h"></div>
+      <div class="dnode "><b>过滤噪音</b><span>同一异常连续 2 次才升级</span></div>
+    </div>
+    <div class="darrow"><span>按级别处理</span></div>
+    <div class="dlanes">
+      <div class="dlane"><span class="dlane-label">提示级</span><div class="dnode "><b>只在日报里列出</b></div></div>
+      <div class="dlane"><span class="dlane-label">严重级</span><div class="dnode warn"><b>立刻通知 + 证据</b><span>23–07 也通知</span></div></div>
+      <div class="dlane"><span class="dlane-label">夜间</span><div class="dnode "><b>23:00–07:00 静默</b><span>除严重级</span></div></div>
+    </div>
+    <div class="darrow"></div>
+    <div class="dnode good"><b>✓ 恢复后发恢复说明</b><span>定期建议降频或结束计划</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -1179,13 +1371,19 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>每周汇总会话和提交记录</span></li>
-            <li><span class="flow-dot">2</span><span>筛选重复问题、决策和排障方法</span></li>
-            <li><span class="flow-dot">3</span><span>对照代码核实并去重去过时</span></li>
-            <li><span class="flow-dot">4</span><span>在 worktree 里写文档或 ADR</span></li>
-            <li><span class="flow-dot">5</span><span>交候选清单与 diff 等你审</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="drow">
+      <div class="dnode accent"><b>每周五汇总</b><span>已归档会话 + git 提交</span></div>
+      <div class="darrow h"></div>
+      <div class="dnode "><b>筛选重复问题</b><span>重要决策 · 有效排障法</span></div>
+    </div>
+    <div class="darrow"></div>
+    <div class="dnode "><b>对照代码核实</b><span>丢弃过时 / 仅当时有效的内容</span></div>
+    <div class="darrow"></div>
+    <div class="dnode "><b>worktree 里写文档 / ADR</b><span>按主题归位并更新索引</span></div>
+    <div class="darrow"></div>
+    <div class="dnode good"><b>交候选清单和 diff</b><span>待你审核，不自动合并</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -1230,13 +1428,15 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>本机拆解任务并准备输入文件</span></li>
-            <li><span class="flow-dot">2</span><span>派给在线主机上的 Agent 执行</span></li>
-            <li><span class="flow-dot">3</span><span>取回结果在本机验证</span></li>
-            <li><span class="flow-dot">4</span><span>不符合标准：说明差异远程重试（最多 2 次）</span></li>
-            <li><span class="flow-dot">5</span><span>汇总两边产出和验证结果</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dhost"><div class="dhost-tag">本机 · 主 Agent</div><div class="dnode accent"><b>拆解任务 + 准备输入文件</b></div></div>
+    <div class="darrow"><span>派发子任务：参数、输出格式、验收标准</span></div>
+    <div class="dhost"><div class="dhost-tag">远程主机 amd</div><div class="dnode "><b>在那边开 Agent 执行</b><span>GPU / 大量编译</span></div></div>
+    <div class="darrow"><span>取回结果 · 本机验证</span></div>
+    <div class="dhost"><div class="dhost-tag">回到本机</div><div class="dnode good"><b>本机验证结果</b><span>符合标准 → 汇总</span></div>
+      <div class="dnote">↺ 不符合标准：说明差异，远程重试（≤2 次）</div>
+      <div class="dnote">! 远程离线或失败：停下告诉你卡在哪一步</div></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -1281,13 +1481,15 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>长任务后台运行</span></li>
-            <li><span class="flow-dot">2</span><span>普通进度静默处理</span></li>
-            <li><span class="flow-dot">3</span><span>关键节点推送到手机：审批、异常或完成</span></li>
-            <li><span class="flow-dot">4</span><span>手机远程确认后继续执行</span></li>
-            <li><span class="flow-dot">5</span><span>完成后发简短总结</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>长任务在后台跑</b><span>普通进度、小失败都静默处理</span></div>
+    <div class="darrow"><span>只在关键节点推送手机</span></div>
+    <div class="dgrid g3"><div class="dnode "><b>需要审批</b><span>附带推荐默认值</span></div><div class="dnode "><b>连续失败 / 偏离计划</b><span>带状态和证据</span></div><div class="dnode "><b>全部完成</b><span>发简短总结</span></div></div>
+    <div class="darrow"></div>
+    <div class="dnode "><b>手机远程确认</b><span>审批后继续执行</span></div>
+    <div class="darrow"></div>
+    <div class="dnode good"><b>✓ 总结：做了什么 · 验证结果 · 遗留风险</b></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -1332,13 +1534,16 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>读 issue 列表并分析依赖</span></li>
-            <li><span class="flow-dot">2</span><span>生成任务图（并行项 / 依赖顺序）</span></li>
-            <li><span class="flow-dot">3</span><span>并行派发独立子任务</span></li>
-            <li><span class="flow-dot">4</span><span>前序完成自动解锁后续任务</span></li>
-            <li><span class="flow-dot">5</span><span>汇总结果和阻塞项等你审</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>读 issue 列表</b><span>生成依赖任务图</span></div>
+    <div class="darrow"><span>先给你确认任务图</span></div>
+    <div class="dlanes">
+      <div class="dlane"><span class="dlane-label">可并行</span><div class="dgrid g3"><div class="dnode good"><b>任务 A</b><span>worktree 1</span></div><div class="dnode good"><b>任务 B</b><span>worktree 2</span></div><div class="dnode good"><b>任务 C</b><span>远程主机</span></div></div></div>
+      <div class="dlane"><span class="dlane-label">有依赖</span><div class="dgrid g2"><div class="dnode "><b>任务 D</b><span>等 A 完成 → 解锁</span></div><div class="dnode "><b>任务 E</b><span>等 B + C → 解锁</span></div></div></div>
+    </div>
+    <div class="darrow"></div>
+    <div class="dnode good"><b>汇总结果和阻塞项</b><span>不自动合并，等你审</span></div>
+  </div>
       </div>
 
       <div class="blk">
@@ -1383,12 +1588,19 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
 
       <div class="blk">
         <div class="label">发生了什么</div>
-        <ol class="flow">
-            <li><span class="flow-dot">1</span><span>发布后启动观察期计划</span></li>
-            <li><span class="flow-dot">2</span><span>每 5 分钟对比基线和日志</span></li>
-            <li><span class="flow-dot">3</span><span>正常：到期自动收工并给结论</span></li>
-            <li><span class="flow-dot">4</span><span>异常：停止观察，通知你并附证据</span></li>
-        </ol>
+        <div class="diagram">
+    <div class="dnode accent"><b>发布完成</b><span>开启 30 分钟观察期</span></div>
+    <div class="darrow"><span>每 5 分钟对比发布前基线</span></div>
+    <div class="dtimeline compact">
+      <div class="dtl-node"><div class="dnode "><b>0–10 分钟</b><span>状态码 · 错误率 · 延迟</span></div></div>
+      <div class="dtl-line"><span>继续观察</span></div>
+      <div class="dtl-node"><div class="dnode "><b>10–20 分钟</b><span>关键接口 · 核心日志</span></div></div>
+      <div class="dtl-line"><span>继续观察</span></div>
+      <div class="dtl-node"><div class="dnode good"><b>20–30 分钟</b><span>与基线对比</span></div></div>
+    </div>
+    <div class="darrow"><span>按结果分流</span></div>
+    <div class="dgrid g2"><div class="dpath"><div class="dnode good"><b>✓ 正常：到期自动收工</b><span>给一句通过结论</span></div></div><div class="dpath"><div class="dnode warn"><b>! 异常：立即通知你</b><span>附对比/日志/部署信息，不自动回滚</span></div></div></div>
+  </div>
       </div>
 
       <div class="blk">
