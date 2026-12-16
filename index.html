@@ -176,15 +176,15 @@
 
   <div class="note">
     <span>💡</span>
-    <span><b>说明：</b>编号 01–04 是用户日常实测的用法；05–24 是 AI 根据 AIT 已有能力补充的 20 个点子（标有「AI 补充」），同样实用，欢迎按需取用和验证。</span>
+    <span><b>说明：</b>编号 01–04 是用户日常实测的用法；05–24 是 AI 根据 AIT 已有能力补充的 20 个点子（标有「AI 补充」），其中 2 个入门简单款、18 个进阶复杂组合用法，欢迎按需取用和验证。</span>
   </div>
 
   <nav class="filter-bar" aria-label="按分类筛选">
       <button class="filter-btn active" type="button" data-filter="all">全部<span>24</span></button>
-      <button class="filter-btn" type="button" data-filter="plan">计划与续跑<span>7</span></button>
-      <button class="filter-btn" type="button" data-filter="agent">上下文与多 Agent<span>6</span></button>
-      <button class="filter-btn" type="button" data-filter="code">工作区与代码<span>7</span></button>
-      <button class="filter-btn" type="button" data-filter="connect">连接与协作<span>4</span></button>
+      <button class="filter-btn" type="button" data-filter="plan">计划与续跑<span>5</span></button>
+      <button class="filter-btn" type="button" data-filter="agent">上下文与多 Agent<span>8</span></button>
+      <button class="filter-btn" type="button" data-filter="code">工作区与代码<span>9</span></button>
+      <button class="filter-btn" type="button" data-filter="connect">连接与协作<span>2</span></button>
   </nav>
 
   <main class="grid" id="grid">
@@ -381,7 +381,7 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">05</div>
         <div class="titles">
-          <h2>独立 Worktree 干活，不弄脏当前目录</h2>
+          <h2>独立 Worktree 干活，不弄脏当前目录（简单）</h2>
           <div class="badges">
             <span class="tag">工作区</span>
             <span class="origin ai">AI 补充</span>
@@ -425,24 +425,28 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">06</div>
         <div class="titles">
-          <h2>自动审查 PR 并跑相关测试</h2>
+          <h2>自主迭代闭环：写到测试全绿为止</h2>
           <div class="badges">
-            <span class="tag">代码审查</span>
+            <span class="tag">自动迭代闭环</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">把 PR 检出到独立工作区，让 Agent 读改动、跑测试并给出审查意见。</p>
+      <p class="summary">一次交代清楚目标、验证命令和停止条件，让 Agent 自己循环「改 → 测 → 修」，直到通过或达到上限再找你。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">收到一个 PR，想先让 Agent 帮你过一遍再决定是否合并。</p>
+        <p class="scenario">修一个复杂 bug 或补一组测试，希望 Agent 自己反复验证，不用你每轮催。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">把 PR #123 检出到一个 worktree 工作区，审查它的改动、指出风险并跑相关测试，先不要合并。</p>
+          <p class="prompt-text">修复 xxx 问题，要求：
+1. 先用规划模式给出根因和修改方案，写入工作区记事本；
+2. 切换到执行模式，在独立 worktree 里修改；
+3. 每次修改后运行 `npm test -- xxx` 和 `npm run lint`，失败就根据报错继续修，最多 5 轮；
+4. 全部通过后把 diff、测试输出摘要和仍存在的风险发给我；如果 5 轮后仍失败，停下来报告卡点，不要继续硬改。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -450,17 +454,20 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>把 PR 检出到独立工作区</span></li>
-            <li><span class="flow-dot">2</span><span>读 diff、查风险、跑相关测试</span></li>
-            <li><span class="flow-dot">3</span><span>输出审查意见和风险清单</span></li>
+            <li><span class="flow-dot">1</span><span>规划根因和修改方案</span></li>
+            <li><span class="flow-dot">2</span><span>worktree 里修改代码</span></li>
+            <li><span class="flow-dot">3</span><span>运行验证命令</span></li>
+            <li><span class="flow-dot">4</span><span>失败自动修复（最多 5 轮）</span></li>
+            <li><span class="flow-dot">5</span><span>通过：交证据；超限：停下报告卡点</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>让 Agent 给出具体文件和行号依据，方便你核对。</li>
-            <li>如果只想审查不想改代码，可以配合只读工作区。</li>
+            <li>写清验证命令和最大轮次，防止无限循环。</li>
+            <li>要求贴出测试输出作为通过证据，不只看 Agent 口头说通过。</li>
+            <li>达到上限就停下保留现场，别让 Agent 盲目重试。</li>
         </ul>
       </div>
     </article>
@@ -469,7 +476,7 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">07</div>
         <div class="titles">
-          <h2>只读工作区做调研和排障</h2>
+          <h2>只读工作区做调研和排障（简单）</h2>
           <div class="badges">
             <span class="tag">只读隔离</span>
             <span class="origin ai">AI 补充</span>
@@ -509,28 +516,32 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       </div>
     </article>
 
-    <article class="card" id="u8" data-cat="code" data-origin="ai">
+    <article class="card" id="u8" data-cat="agent" data-origin="ai">
       <div class="card-head">
         <div class="num">08</div>
         <div class="titles">
-          <h2>先规划再动手，确认方案后执行</h2>
+          <h2>三角色流水线：实现 → 独立审查 → 集成验收</h2>
           <div class="badges">
-            <span class="tag">规划模式</span>
+            <span class="tag">三角色流水线</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">先让 Agent 用规划模式只出步骤和影响面，你确认后再切到执行模式动手。</p>
+      <p class="summary">用三个职责分开的 Agent 组成流水线，审查不通过自动打回重做，全部通过才允许汇总合并。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">改动较大或方向不确定，不想一上来就改代码。</p>
+        <p class="scenario">重要功能不敢让一个 Agent 从头做到尾，需要制衡和质量门禁。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">先用规划模式分析这个需求，列出改动步骤、风险和需要我确认的点；我确认后再切到执行模式开始改。</p>
+          <p class="prompt-text">按三阶段推进这个需求：
+1. 实现 Agent 在独立 worktree 里完成开发并跑相关测试；
+2. 开一个只读的审查 Agent（用高思考强度），只看 diff 和测试结果挑问题，不通过就把具体意见发回实现 Agent 修改，最多往返 3 轮；
+3. 审查通过后，再让验证 Agent 在干净环境跑集成测试和回归检查。
+全部通过后给我汇总；任何一阶段连续两轮不过就停下说明原因。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -538,17 +549,19 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>先用规划模式分析</span></li>
-            <li><span class="flow-dot">2</span><span>输出步骤、风险和待确认点</span></li>
-            <li><span class="flow-dot">3</span><span>你确认后切到执行模式动手</span></li>
+            <li><span class="flow-dot">1</span><span>实现 Agent 开发并自测</span></li>
+            <li><span class="flow-dot">2</span><span>只读审查 Agent 挑错，不通过就打回（最多 3 轮）</span></li>
+            <li><span class="flow-dot">3</span><span>验证 Agent 跑集成和回归测试</span></li>
+            <li><span class="flow-dot">4</span><span>全部通过才汇总结果</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>大改前先审计划，避免方向跑偏后返工。</li>
-            <li>把需要确认的点单独列出来，回复更聚焦。</li>
+            <li>审查 Agent 放在只读工作区，避免边审边改。</li>
+            <li>把打回上限和停止条件写死，防止来回空转。</li>
+            <li>每阶段产物写进记事本，方便追溯和交接。</li>
         </ul>
       </div>
     </article>
@@ -557,24 +570,26 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">09</div>
         <div class="titles">
-          <h2>多模型并行出方案，对比选优</h2>
+          <h2>Worktree 矩阵：多模型并行竞标同一需求</h2>
           <div class="badges">
-            <span class="tag">多模型对比</span>
+            <span class="tag">多模型竞标</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">同一需求同时开几个不同模型或 Agent 各出一份方案，横向对比后挑最好的。</p>
+      <p class="summary">同一需求开多个 worktree 和不同模型并行实现，各自自测，最后按测试结果、改动大小和风险选优合并。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">方案设计拿不准，想多听几种思路再决定。</p>
+        <p class="scenario">关键功能想比较不同模型或思路的实际落地效果，而不是只看口头方案。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">针对这个需求，同时开 3 个 Agent，分别用指定的三个模型各给一份实现方案，最后汇总成对比表供我选。</p>
+          <p class="prompt-text">同一个需求开 3 个独立 worktree，分别用 3 个指定模型实现，每个都运行同一套测试并记录改动文件数和耗时；
+完成后汇总对比表（测试是否全绿、改动范围、风险点、实现思路），推荐一个给我确认；
+我确认前不要合并任何分支，其余 worktree 先保留。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -582,43 +597,49 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>一个需求，分别开多个 Agent</span></li>
-            <li><span class="flow-dot">2</span><span>不同模型各自独立出方案</span></li>
-            <li><span class="flow-dot">3</span><span>汇总对比，选优或融合</span></li>
+            <li><span class="flow-dot">1</span><span>建 3 个 worktree，3 个模型并行实现</span></li>
+            <li><span class="flow-dot">2</span><span>各自运行同一套验证</span></li>
+            <li><span class="flow-dot">3</span><span>汇总测试、改动范围、风险对比</span></li>
+            <li><span class="flow-dot">4</span><span>你确认后合并其一，其余归档</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>适合架构选型、算法设计和关键方案评审。</li>
-            <li>让各 Agent 先独立作答，避免互相抄思路。</li>
+            <li>用相同任务描述和验证标准，结果才有可比性。</li>
+            <li>提醒各 Agent 独立完成，不要互相参考。</li>
+            <li>合并前保留所有分支，方便你自己复核。</li>
         </ul>
       </div>
     </article>
 
-    <article class="card" id="u10" data-cat="agent" data-origin="ai">
+    <article class="card" id="u10" data-cat="code" data-origin="ai">
       <div class="card-head">
         <div class="num">10</div>
         <div class="titles">
-          <h2>大任务拆成并行子任务，最后统一复核</h2>
+          <h2>夜间批量维护流水线：只留全绿改动</h2>
           <div class="badges">
-            <span class="tag">并行拆分</span>
+            <span class="tag">夜间批处理</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">把互不依赖的部分拆开，开多个 Agent 并行做，主 Agent 汇总并验证结果。</p>
+      <p class="summary">凌晨定时执行低风险维护批处理：依赖补丁、lint 修复、失效链接检查，分批在 worktree 验证，只留下全绿改动供你审。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">一个任务包含多个独立模块或文件，串行做太慢。</p>
+        <p class="scenario">项目里积了一堆零碎维护项，白天没空做，又怕自动改动失控。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">把这个任务拆成互不依赖的子任务，分别开子 Agent 并行处理；告诉它们各自负责的文件范围，完成后你来汇总并验证。</p>
+          <p class="prompt-text">每天凌晨 2:00 做一次维护批处理：
+1. 列出可安全升级的依赖补丁、可自动修复的 lint 问题和文档死链；
+2. 每类单独开 worktree，小步修改并跑相关测试，测试失败就放弃该批并记录原因；
+3. 只保留测试全绿的批次，汇总成清单和分支名发给我，不要自动合并；
+4. 没有可做项就结束本次计划，不用通知。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -626,43 +647,50 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>主 Agent 拆分任务</span></li>
-            <li><span class="flow-dot">2</span><span>多个子 Agent 并行处理各自范围</span></li>
-            <li><span class="flow-dot">3</span><span>主 Agent 汇总并验证</span></li>
+            <li><span class="flow-dot">1</span><span>凌晨 2:00 定时触发</span></li>
+            <li><span class="flow-dot">2</span><span>扫描可维护项并分类</span></li>
+            <li><span class="flow-dot">3</span><span>分批在 worktree 修改并测试</span></li>
+            <li><span class="flow-dot">4</span><span>失败批次丢弃并记录，全绿批次保留</span></li>
+            <li><span class="flow-dot">5</span><span>汇总清单和分支等你审</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>写清各自负责的范围，避免同时改同一个文件。</li>
-            <li>简单的子任务可以交给更便宜、更快的模型。</li>
+            <li>限定只做低风险项，不碰业务逻辑。</li>
+            <li>单批失败直接放弃，避免带病改动越积越多。</li>
+            <li>没有事项时保持静默，不制造无意义通知。</li>
         </ul>
       </div>
     </article>
 
-    <article class="card" id="u11" data-cat="agent" data-origin="ai">
+    <article class="card" id="u11" data-cat="code" data-origin="ai">
       <div class="card-head">
         <div class="num">11</div>
         <div class="titles">
-          <h2>保存角色档案，一句话复用固定分工</h2>
+          <h2>PR 与 CI 故障自动修复，连续失败才叫人</h2>
           <div class="badges">
-            <span class="tag">角色档案</span>
+            <span class="tag">CI 自动修复</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">把常用的模型、思考强度和权限模式保存成档案，新任务直接按档案开 Agent。</p>
+      <p class="summary">定时巡检开放 PR 的 CI 状态，失败就拉日志定位并在独立 worktree 修复复跑；连续失败才通知你并附诊断。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">固定有「开发者」「验证员」等分工，不想每次都重新设置模型和权限。</p>
+        <p class="scenario">多个 PR 的 CI 时不时挂，想自动处理常见失败，只把疑难问题留给人。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">用「验证员」档案开一个 Agent，按只读模式审查这次改动并给我结论。</p>
+          <p class="prompt-text">每隔 2 小时检查本仓库开放 PR 的 CI 状态：
+1. 对失败的 PR 读取失败日志，判断是网络抖动、测试不稳定还是代码问题；
+2. 可修复的问题检出独立 worktree 修改并推送修复提交，触发 CI 后跟踪结果；
+3. 同一 PR 最多自动修 2 次，仍失败就把失败日志摘要、已尝试方案和建议发给我，不要继续改；
+4. 全部 PR 正常时本次不通知。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -670,43 +698,49 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>预设角色档案（模型 + 思考强度 + 权限）</span></li>
-            <li><span class="flow-dot">2</span><span>一句话按档案创建 Agent</span></li>
-            <li><span class="flow-dot">3</span><span>按固定分工开始工作</span></li>
+            <li><span class="flow-dot">1</span><span>定时巡检开放 PR 的 CI 状态</span></li>
+            <li><span class="flow-dot">2</span><span>抓取失败日志并分类原因</span></li>
+            <li><span class="flow-dot">3</span><span>可修复：worktree 修复并复跑（最多 2 次）</span></li>
+            <li><span class="flow-dot">4</span><span>仍失败或需决策：通知你并附诊断</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>给档案写清用途备注，选择时不容易拿错。</li>
-            <li>可以让审核类任务固定使用更强模型 + 高思考强度。</li>
+            <li>限制自动修复次数，避免反复折腾 CI。</li>
+            <li>禁止强推或改动受保护分支。</li>
+            <li>通知里附失败日志和已尝试方案，方便你接手。</li>
         </ul>
       </div>
     </article>
 
-    <article class="card" id="u12" data-cat="agent" data-origin="ai">
+    <article class="card" id="u12" data-cat="code" data-origin="ai">
       <div class="card-head">
         <div class="num">12</div>
         <div class="titles">
-          <h2>工作区记事本接力，多 Agent 共享上下文</h2>
+          <h2>生产故障只读诊断流水线</h2>
           <div class="badges">
-            <span class="tag">协作记事本</span>
+            <span class="tag">只读诊断</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">多个 Agent 共用一个记事本，写下约定、进度和待办，新 Agent 先读再接手。</p>
+      <p class="summary">用只读工作区和严格禁令让 Agent 自动收集日志、指标和最近部署差异，产出带证据链的根因报告，只列建议不执行。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">一个工作区里有多个 Agent 协作，或者需要跨会话交接任务。</p>
+        <p class="scenario">生产告警时要快速定位问题，又绝不能让 AI 直接碰生产。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">把接口约定和当前进度写进工作区记事本；之后每个接手这个工作区的 Agent 先读记事本再开始。</p>
+          <p class="prompt-text">生产出现 xxx 告警，请做只读诊断：
+1. 只允许通过只读账号和只读工作区查看日志、指标和最近部署记录，禁止任何写操作和重启；
+2. 输出时间线：告警开始时间、受影响服务、最近相关变更、关键日志与指标证据；
+3. 给出最可能的根因和 2-3 个待验证假设，以及需要我确认后才能执行的处置建议；
+4. 不要输出任何密钥或密码内容。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -714,43 +748,49 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>Agent A 把约定和进度写入记事本</span></li>
-            <li><span class="flow-dot">2</span><span>记事本在工作区里共享保存</span></li>
-            <li><span class="flow-dot">3</span><span>Agent B 先读记事本，再接着做</span></li>
+            <li><span class="flow-dot">1</span><span>只用只读方式收集日志、指标和部署记录</span></li>
+            <li><span class="flow-dot">2</span><span>串起时间线和最近变更</span></li>
+            <li><span class="flow-dot">3</span><span>形成根因假设并附上证据</span></li>
+            <li><span class="flow-dot">4</span><span>输出诊断报告和待确认处置清单</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>适合多 Agent 协作和跨会话交接。</li>
-            <li>记事本里不要写密码、密钥等敏感信息。</li>
+            <li>只读工作区加提示词双重约束，避免误操作生产。</li>
+            <li>明确禁止打印密钥和密码。</li>
+            <li>只给建议不执行，修复动作必须由人确认。</li>
         </ul>
       </div>
     </article>
 
-    <article class="card" id="u13" data-cat="code" data-origin="ai">
+    <article class="card" id="u13" data-cat="agent" data-origin="ai">
       <div class="card-head">
         <div class="num">13</div>
         <div class="titles">
-          <h2>用 ait.json 一键跑验证或启动服务</h2>
+          <h2>项目长期管家：把重要会话蒸馏进项目文档</h2>
           <div class="badges">
-            <span class="tag">项目脚本</span>
+            <span class="tag">项目管家</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">在项目里配置 ait.json 脚本，AIT 里按名字启动，输出和退出码都有记录。</p>
+      <p class="summary">给项目配一个常驻 Agent 和记事本，定期把重要会话、决策和踩坑沉淀进项目文档，并更新待办与风险清单。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">每次都要手动敲一长串测试或启动命令，想让 AIT 直接跑。</p>
+        <p class="scenario">项目做了很久，很多决策散落在聊天记录里，新会话总要重新考古。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">在 ait.json 里加一个 verify 脚本执行 npm test，再帮我跑一次并把结果汇报给我。</p>
+          <p class="prompt-text">作为本项目的长期管家，每次接手先读工作区记事本和 doc/：
+1. 回顾最近一周的重要 Agent 会话和 git 提交，提炼可复用的决策、踩坑和环境约定；
+2. 对照代码核对事实，只保留仍然成立的内容，更新 doc/ 对应文档；
+3. 维护一份待办和风险清单，标出过时或互相矛盾的条目；
+4. 文档改动先给我看 diff，不要直接合并。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -758,17 +798,20 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>在 ait.json 里声明脚本</span></li>
-            <li><span class="flow-dot">2</span><span>在 AIT 里按名字启动</span></li>
-            <li><span class="flow-dot">3</span><span>查看输出、退出码和运行记录</span></li>
+            <li><span class="flow-dot">1</span><span>读记事本和现有文档</span></li>
+            <li><span class="flow-dot">2</span><span>回顾会话与提交记录</span></li>
+            <li><span class="flow-dot">3</span><span>对照代码核实事实</span></li>
+            <li><span class="flow-dot">4</span><span>更新文档、待办和风险清单</span></li>
+            <li><span class="flow-dot">5</span><span>你审过 diff 后再合并</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>新建 worktree 时会自动带上这份配置。</li>
-            <li>验证脚本的输出可以作为这次改动的验证依据。</li>
+            <li>只沉淀核对过的现状，不把过程稿原样搬进文档。</li>
+            <li>按主题归位到对应文档，不要全塞进 AGENTS.md。</li>
+            <li>改文档也走 diff 审核，避免悄悄改错。</li>
         </ul>
       </div>
     </article>
@@ -777,24 +820,28 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">14</div>
         <div class="titles">
-          <h2>后台终端跑长任务和本地服务</h2>
+          <h2>依赖升级批处理：分批测试，只交全绿分支</h2>
           <div class="badges">
-            <span class="tag">终端</span>
+            <span class="tag">依赖批处理</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">让 Agent 在 AIT 终端里后台启动服务或长命令，边跑边看输出，不占着聊天。</p>
+      <p class="summary">把一批依赖或安全更新拆成小批，在独立 worktree 逐个升级并跑测试，失败批次自动回滚并记录，最后只交通过的分支。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">需要启动本地开发服务器、持续看日志或保持一个 SSH 会话。</p>
+        <p class="scenario">积压了几十个依赖更新，一起升容易炸，一个个试又太慢。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">在终端里后台启动本地开发服务器，确认端口起来后用 curl 验证，验证完把服务停掉。</p>
+          <p class="prompt-text">处理这批依赖更新清单：
+1. 按主版本和依赖关系分成小批，每批最多 3 个包，在独立 worktree 里升级；
+2. 每批升级后跑相关测试和构建，通过就记录测试证据，失败就回滚该批并记录报错和冲突原因；
+3. 不要修改业务代码来绕过测试失败，除非只是不可避免的 API 适配，需在报告里单独说明；
+4. 最后汇总：可合并批次、失败批次原因、建议人工处理项。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -802,17 +849,19 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>创建终端</span></li>
-            <li><span class="flow-dot">2</span><span>后台启动服务或长命令</span></li>
-            <li><span class="flow-dot">3</span><span>查看输出并验证，用完关闭</span></li>
+            <li><span class="flow-dot">1</span><span>按主版本和依赖关系拆成小批</span></li>
+            <li><span class="flow-dot">2</span><span>worktree 里升级并跑测试构建</span></li>
+            <li><span class="flow-dot">3</span><span>通过保留，失败自动回滚记录</span></li>
+            <li><span class="flow-dot">4</span><span>汇总可合并批次与需人工项</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>长任务放在后台终端，不阻塞对话。</li>
-            <li>用完记得停掉，释放端口和资源。</li>
+            <li>小批次更容易定位是哪次升级引入的问题。</li>
+            <li>失败就回滚，避免多个问题混在一起。</li>
+            <li>API 适配单独标出，方便重点审查。</li>
         </ul>
       </div>
     </article>
@@ -821,24 +870,29 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">15</div>
         <div class="titles">
-          <h2>让 Agent 用内置浏览器验收自己改的页面</h2>
+          <h2>前端端到端验收闭环：改完自己开浏览器验</h2>
           <div class="badges">
-            <span class="tag">浏览器验收</span>
+            <span class="tag">端到端验收</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">Agent 打开内置浏览器访问本地页面，点击、填表、截图检查，改到验收通过。</p>
+      <p class="summary">Agent 在 worktree 改前端 → 后台启动服务 → 用内置浏览器跑关键路径并截图 → 修到无报错、页面通过验收。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">改完前端页面，想让 Agent 自己打开确认实际效果。</p>
+        <p class="scenario">前端改动涉及多个页面和交互，只看代码和单测不放心。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">用内置浏览器打开 http://localhost:3000 的页面，检查布局和交互，截图给我，发现问题就直接修到通过。</p>
+          <p class="prompt-text">完成这个前端需求并做端到端验收：
+1. 在独立 worktree 修改代码，完成后在后台终端启动本地服务；
+2. 用内置浏览器依次验证：首页加载、登录、xxx 主流程、移动端宽度布局；
+3. 检查控制台报错和失败请求，截图关键页面；
+4. 发现问题直接修复并重新验证，直到全流程通过；
+5. 最后把截图、控制台结果和改动摘要一起发给我，并停掉本地服务。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -846,43 +900,50 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>打开目标页面</span></li>
-            <li><span class="flow-dot">2</span><span>点击、截图、看控制台报错</span></li>
-            <li><span class="flow-dot">3</span><span>发现问题就修复，再重新验收</span></li>
+            <li><span class="flow-dot">1</span><span>worktree 修改前端代码</span></li>
+            <li><span class="flow-dot">2</span><span>后台终端启动本地服务</span></li>
+            <li><span class="flow-dot">3</span><span>内置浏览器跑关键路径并截图</span></li>
+            <li><span class="flow-dot">4</span><span>发现报错就修复并重新验证</span></li>
+            <li><span class="flow-dot">5</span><span>全流程通过后交截图并停服务</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>适合前端改动和 Web 自动化验收。</li>
-            <li>要求 Agent 把关键截图和报错贴出来，方便复核。</li>
+            <li>明确要验证的关键路径和视口尺寸。</li>
+            <li>要求同时检查控制台报错和失败请求。</li>
+            <li>结束前停掉本地服务，释放端口。</li>
         </ul>
       </div>
     </article>
 
-    <article class="card" id="u16" data-cat="plan" data-origin="ai">
+    <article class="card" id="u16" data-cat="agent" data-origin="ai">
       <div class="card-head">
         <div class="num">16</div>
         <div class="titles">
-          <h2>每天早上自动生成主题简报</h2>
+          <h2>多 Agent 调研 + 事实核查流水线</h2>
           <div class="badges">
-            <span class="tag">定时任务</span>
+            <span class="tag">调研核查</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">定时任务按你订阅的主题，每天固定时间汇总新闻、行情或待办并推送简报。</p>
+      <p class="summary">调研 Agent 分工收集资料，核查 Agent 专门挑错和交叉验证，冲突证据单列，直到高风险错误清零才出报告。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">每天想快速了解某个领域的新动态，不想自己一条条刷。</p>
+        <p class="scenario">做竞品或技术选型调研，担心单一 Agent 编造来源或漏掉反例。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">每天 8:00 生成一份「xxx 主题」简报：筛掉重复和旧闻，只留 5 条重点，每条约两句摘要并附链接，发给我。</p>
+          <p class="prompt-text">对这个主题做一份深度调研：
+1. 开 3 个子 Agent 分别调研：官方资料、社区实践、反例与局限；
+2. 汇总后由独立的核查 Agent 逐条检查引用是否真实、是否有过时信息、结论与证据是否匹配；
+3. 对冲突说法不要强行调和，单列『争议与证据』一节；
+4. 核查 Agent 挑出高风险错误就退回修改，最多 3 轮；最后输出带链接引用的报告。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -890,43 +951,51 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>到点自动触发</span></li>
-            <li><span class="flow-dot">2</span><span>收集信息、筛选去重、写摘要</span></li>
-            <li><span class="flow-dot">3</span><span>输出简报并通知你</span></li>
+            <li><span class="flow-dot">1</span><span>3 个子 Agent 分工收集资料</span></li>
+            <li><span class="flow-dot">2</span><span>汇总初稿</span></li>
+            <li><span class="flow-dot">3</span><span>事实核查 Agent 逐条查引用和证据</span></li>
+            <li><span class="flow-dot">4</span><span>高风险错误退回（最多 3 轮）</span></li>
+            <li><span class="flow-dot">5</span><span>输出带引用的最终报告</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>提示词里写清条数、筛选标准和来源范围。</li>
-            <li>输出格式固定下来，扫一眼就能看完。</li>
+            <li>关键结论必须附来源链接，方便人工抽查。</li>
+            <li>把冲突和不确定单列出来，不要装作确定。</li>
+            <li>核查角色和调研角色分开，最好用不同模型降低同源偏见。</li>
         </ul>
       </div>
     </article>
 
-    <article class="card" id="u17" data-cat="plan" data-origin="ai">
+    <article class="card" id="u17" data-cat="code" data-origin="ai">
       <div class="card-head">
         <div class="num">17</div>
         <div class="titles">
-          <h2>每周自动巡检，清理废弃 worktree</h2>
+          <h2>发布前门禁检查清单：全过才给可发布结论</h2>
           <div class="badges">
-            <span class="tag">定时任务</span>
+            <span class="tag">发布门禁</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">每周固定时间检查已合并分支的 worktree 和旧任务，列出可清理清单，确认后清理。</p>
+      <p class="summary">发布前让 Agent 自动汇总变更、检查迁移、配置、密钥和回滚方案并跑相关测试，全过才给「可发布」结论，否则列出阻断项。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">用久了 worktree 和旧任务越来越多，想定期收拾一下。</p>
+        <p class="scenario">每次上线前检查项很多，容易漏掉配置、迁移或回滚预案。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">每周五 18:00 检查本项目所有 worktree，列出分支已合并或可删除的清单；先发给我确认，确认后再清理。</p>
+          <p class="prompt-text">为这次发布做上线前检查，逐项给结论和证据：
+1. 汇总自上个发布以来的变更，标出高风险改动；
+2. 检查数据库迁移是否可回滚、配置项和环境变量是否齐全、是否有疑似密钥泄露；
+3. 运行受影响的测试和构建，记录退出码；
+4. 检查回滚步骤是否明确可执行；
+5. 有任何阻断项就停下来列清单等我确认，全部通过再给『可发布』结论和发布说明草稿。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -934,43 +1003,49 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>每周定时巡检</span></li>
-            <li><span class="flow-dot">2</span><span>对比分支和合并状态</span></li>
-            <li><span class="flow-dot">3</span><span>列出待清理清单，等你确认后删除</span></li>
+            <li><span class="flow-dot">1</span><span>汇总变更并标出高风险改动</span></li>
+            <li><span class="flow-dot">2</span><span>检查迁移、配置、密钥和回滚方案</span></li>
+            <li><span class="flow-dot">3</span><span>运行受影响测试并记录退出码</span></li>
+            <li><span class="flow-dot">4</span><span>有阻断项：停下等你确认；全通过：输出结论和发布说明</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>先确认再删，避免误删还有未合并改动的目录。</li>
-            <li>清理 worktree 后，顺手归档对应的旧 Agent。</li>
+            <li>每项检查都要有证据：文件路径或命令输出。</li>
+            <li>阻断项必须停下来，不能一带而过。</li>
+            <li>顺手产出发布说明草稿，减少人工整理。</li>
         </ul>
       </div>
     </article>
 
-    <article class="card" id="u18" data-cat="plan" data-origin="ai">
+    <article class="card" id="u18" data-cat="agent" data-origin="ai">
       <div class="card-head">
         <div class="num">18</div>
         <div class="titles">
-          <h2>长任务心跳盯进度，异常才介入</h2>
+          <h2>成本守门：按任务难度分配模型和子 Agent</h2>
           <div class="badges">
-            <span class="tag">心跳</span>
+            <span class="tag">成本守门</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">任务跑得久时给当前 Agent 设个心跳，定期自己检查进度和日志，正常继续、异常才叫你。</p>
+      <p class="summary">主 Agent 拆完任务先评估每个子任务难度，简单活派给便宜快速的子 Agent，关键步骤留给强模型，并记录耗时，异常就停。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">训练模型、跑大批量测试或长时间部署，不想一直盯着屏幕。</p>
+        <p class="scenario">复杂项目里所有活都用顶级模型太贵，全用便宜模型又怕关键决策翻车。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">这个任务运行期间每 10 分钟自动检查一次进度和日志；一切正常就继续等，连续失败或卡住就停下来分析并通知我。</p>
+          <p class="prompt-text">执行这个任务时遵守成本规则：
+1. 拆解任务后给每个子任务标注难度（低/中/高）和验证方式；
+2. 低难度、边界清晰的活派给便宜快速的子 Agent 并行做，中等任务用普通模型，高难度设计和最终审查才用强模型并开高思考；
+3. 每个子 Agent 的产出你都要复核，不能直接拼接；
+4. 记录各阶段使用的模型和大致耗时；如果子任务连续失败两次就停止扩张，把情况汇报给我。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -978,17 +1053,19 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>长任务进行中</span></li>
-            <li><span class="flow-dot">2</span><span>每隔 10 分钟自动检查一次</span></li>
-            <li><span class="flow-dot">3</span><span>正常继续；异常就停下分析并通知你</span></li>
+            <li><span class="flow-dot">1</span><span>拆解任务并标注难度和验收方式</span></li>
+            <li><span class="flow-dot">2</span><span>低难度派便宜子 Agent 并行，高难度用强模型</span></li>
+            <li><span class="flow-dot">3</span><span>主 Agent 复核所有产出</span></li>
+            <li><span class="flow-dot">4</span><span>记录模型用量，连续失败两次就停下汇报</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>心跳是持续给同一个 Agent 发检查提示。</li>
-            <li>把「什么算异常」写具体，减少误报和漏报。</li>
+            <li>明确哪些环节必须强模型兜底，比如最终审查。</li>
+            <li>便宜模型的结果也要交叉验证，不能直接交付。</li>
+            <li>设置连续失败上限，避免成本失控。</li>
         </ul>
       </div>
     </article>
@@ -997,24 +1074,29 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">19</div>
         <div class="titles">
-          <h2>订阅额度用尽，预约自动接力</h2>
+          <h2>多源监控值班：分级告警、过滤噪音、夜间静默</h2>
           <div class="badges">
-            <span class="tag">额度续跑</span>
+            <span class="tag">分级值班</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">Agent 因额度用完暂停时，在输入框上方选择「到时自动接力」，额度恢复后自动继续原任务。</p>
+      <p class="summary">定时巡检多个信号源，用阈值和连续次数过滤噪音；夜间静默，只有严重级才通知，问题恢复后自动发恢复消息。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">用订阅额度跑长任务，中途提示额度用尽、任务暂停。</p>
+        <p class="scenario">每天各种检查消息太多，真正紧急的反而被淹没。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">操作型：打开原会话，在输入框上方点「到时自动接力」，确认 AIT 给出的恢复时间即可。</p>
+          <p class="prompt-text">每天按以下规则巡检 xxx、yyy、zzz：
+1. 普通波动不通知；同一异常连续 2 次出现才升级为告警；
+2. 告警按级别处理：提示级只在日报里列出，严重级立刻通知我并附证据；
+3. 23:00–07:00 静默，除非是严重级；
+4. 告警恢复后发一条简短的恢复说明；
+5. 连续多次巡检都没有异常时，给出是否可以降低频率或结束计划的建议。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -1022,17 +1104,20 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>额度用尽，任务暂停</span></li>
-            <li><span class="flow-dot">2</span><span>AIT 显示重置倒计时</span></li>
-            <li><span class="flow-dot">3</span><span>确认预约，到点自动继续同一个 Agent</span></li>
+            <li><span class="flow-dot">1</span><span>定时巡检多个信号源</span></li>
+            <li><span class="flow-dot">2</span><span>按阈值和连续次数过滤噪音</span></li>
+            <li><span class="flow-dot">3</span><span>按级别处理：日报 / 即时通知 / 夜间静默</span></li>
+            <li><span class="flow-dot">4</span><span>恢复后发恢复说明</span></li>
+            <li><span class="flow-dot">5</span><span>定期复盘是否简化计划</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>接力只运行一次，不会无限重试。</li>
-            <li>电脑和 AIT daemon 要保持运行；提前手动继续会取消预约。</li>
+            <li>明确「连续几次才算异常」，能大幅减少误报。</li>
+            <li>分级规则和静默时段要在提示词里写清楚。</li>
+            <li>让 Agent 定期建议降频或结束，避免计划越积越多。</li>
         </ul>
       </div>
     </article>
@@ -1041,24 +1126,28 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">20</div>
         <div class="titles">
-          <h2>每日 AI 对话复盘，蒸馏工作方法</h2>
+          <h2>会话知识蒸馏：每周把踩坑写成文档或 ADR</h2>
           <div class="badges">
-            <span class="tag">定时复盘</span>
+            <span class="tag">知识蒸馏</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">定时任务每天早上读取前一天所有 AI 会话，总结学到的新东西、工作方法和效率问题。</p>
+      <p class="summary">每周从已完成的重要 Agent 会话和提交里提炼决策与踩坑，对照代码核实后写成项目文档或 ADR，提交变更等你审。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">每天跟多个 AI 聊很多，想定期回看自己都在做什么、有什么可改进。</p>
+        <p class="scenario">很多问题解决完就散在聊天记录里，下次遇到又要重新踩坑。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">每天 9:00 汇总我前一天的所有 AI 对话：今天学到了什么、我的工作方法有哪些可复用点、哪些地方浪费时间，写成一份复盘文档。</p>
+          <p class="prompt-text">每周五从本周已归档的重要 Agent 会话和 git 提交里做知识沉淀：
+1. 筛选出重复出现的问题、重要架构决策和有效排障方法；
+2. 对照当前代码核实结论，丢弃已过时或只适用于当时环境的内容；
+3. 按项目文档结构写成对应文档或 ADR 草稿，放到独立 worktree 里提交；
+4. 把候选清单和 diff 发给我确认，不要直接合并，也不要写敏感信息。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -1066,17 +1155,20 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>每天定时触发</span></li>
-            <li><span class="flow-dot">2</span><span>汇总前一天的 AI 会话</span></li>
-            <li><span class="flow-dot">3</span><span>提炼方法、问题与效率，输出复盘文档</span></li>
+            <li><span class="flow-dot">1</span><span>每周汇总会话和提交记录</span></li>
+            <li><span class="flow-dot">2</span><span>筛选重复问题、决策和排障方法</span></li>
+            <li><span class="flow-dot">3</span><span>对照代码核实并去重去过时</span></li>
+            <li><span class="flow-dot">4</span><span>在 worktree 里写文档或 ADR</span></li>
+            <li><span class="flow-dot">5</span><span>交候选清单与 diff 等你审</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>可以限定数据源和时间范围，避免读到无关会话。</li>
-            <li>固定输出结构，方便连续几天对比变化。</li>
+            <li>只留核对过且仍然成立的结论。</li>
+            <li>按主题放到对应文档并更新索引，不堆在一个文件里。</li>
+            <li>敏感信息不进文档，提交前先看 diff。</li>
         </ul>
       </div>
     </article>
@@ -1085,24 +1177,28 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">21</div>
         <div class="titles">
-          <h2>手机或网页远程接管，出门也能推进任务</h2>
+          <h2>跨主机分阶段流水线：本机拆解，远程重算</h2>
           <div class="badges">
-            <span class="tag">远程</span>
+            <span class="tag">跨主机流水线</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">出门在外用手机 App 或网页连回电脑上的 AIT，看进度、审批权限、发消息继续推进。</p>
+      <p class="summary">主 Agent 在本机拆分任务，把重计算、编译或 GPU 步骤派给另一台在线主机，等结果回来在本机集成验证，失败按阶段重试。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">人在外面，电脑上的 Agent 正在跑任务，需要你看一眼或点个同意。</p>
+        <p class="scenario">任务既需要本机项目文件，又有很吃机器资源的步骤，放一台机器跑太慢。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">操作型：在手机 App 或网页登录同一账号，选择在线的工作电脑，打开对应工作区即可继续对话、查看文件和审批权限。</p>
+          <p class="prompt-text">这个任务分两阶段：
+1. 在本机拆解需求并准备输入文件，把需要 GPU 或大量编译的子任务交给在线主机『amd』上的 Agent，明确输入路径、输出格式和验收标准；
+2. 等待远程任务完成后取回结果，在本机用 xxx 验证；不符合标准就说明差异并让它重试，最多 2 次；
+3. 远程主机离线或失败时，停下来告诉我卡在哪一步，不要自己换机器乱跑；
+4. 最终汇总本机与远程各自的产出和验证结果。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -1110,17 +1206,20 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>电脑端 AIT 保持运行</span></li>
-            <li><span class="flow-dot">2</span><span>手机或网页登录同一账号</span></li>
-            <li><span class="flow-dot">3</span><span>远程看进度、审批、发消息</span></li>
+            <li><span class="flow-dot">1</span><span>本机拆解任务并准备输入文件</span></li>
+            <li><span class="flow-dot">2</span><span>派给在线主机上的 Agent 执行</span></li>
+            <li><span class="flow-dot">3</span><span>取回结果在本机验证</span></li>
+            <li><span class="flow-dot">4</span><span>不符合标准：说明差异远程重试（最多 2 次）</span></li>
+            <li><span class="flow-dot">5</span><span>汇总两边产出和验证结果</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>工作电脑和 daemon 保持在线即可，不需要公网 IP。</li>
-            <li>登录同一账号后选择在线主机，就能接着现有会话操作。</li>
+            <li>写清两台主机之间的文件路径和交付格式。</li>
+            <li>远程失败或离线时停下说明，不要静默乱重试。</li>
+            <li>跨主机任务需要主动等待或轮询结果，不会自动弹通知。</li>
         </ul>
       </div>
     </article>
@@ -1129,24 +1228,28 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="card-head">
         <div class="num">22</div>
         <div class="titles">
-          <h2>跨主机派活，把合适的任务交给另一台电脑</h2>
+          <h2>手机值班：长任务静默运行，只推关键节点</h2>
           <div class="badges">
-            <span class="tag">多主机</span>
+            <span class="tag">远程值班</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">把任务交给账号下另一台在线主机的 Agent，比如重活交给强机器，结果回来再汇总。</p>
+      <p class="summary">长任务默认静默后台跑，只在需要审批、异常或全部完成时通知手机；你远程点同意后继续，最后收一份总结。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">另一台机器更适合跑模型或编译，或者项目文件只在另一台主机上。</p>
+        <p class="scenario">任务要跑一两个小时，人不在电脑前，但不想一直刷进度，也不能错过权限请求。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">把这个任务交给在线主机「amd」上的一个 Agent 处理，完成后把结果发回来给我。</p>
+          <p class="prompt-text">运行这个长任务时按值班模式处理：
+1. 常规进度和小失败自行处理，不要每步都通知我；
+2. 只有需要权限审批、连续失败、偏离计划或全部完成时才通知我，通知里写清当前状态和需要我决定什么；
+3. 需要审批时把可选方案和推荐默认值列出来，我在手机上确认后继续；
+4. 全部完成后发一份简短总结：做了什么、验证结果、遗留风险。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -1154,43 +1257,50 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>发现另一台在线主机</span></li>
-            <li><span class="flow-dot">2</span><span>在那台主机上创建 Agent 执行</span></li>
-            <li><span class="flow-dot">3</span><span>等结果回来并汇总</span></li>
+            <li><span class="flow-dot">1</span><span>长任务后台运行</span></li>
+            <li><span class="flow-dot">2</span><span>普通进度静默处理</span></li>
+            <li><span class="flow-dot">3</span><span>关键节点推送到手机：审批、异常或完成</span></li>
+            <li><span class="flow-dot">4</span><span>手机远程确认后继续执行</span></li>
+            <li><span class="flow-dot">5</span><span>完成后发简短总结</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>需要两台主机都在线，并且对方允许接受任务。</li>
-            <li>跨主机任务需要主动等待或查询结果，不会自动弹通知到你当前会话。</li>
+            <li>提前定义什么算「值得通知」，否则还是会刷屏。</li>
+            <li>审批通知带推荐默认值，减少来回确认。</li>
+            <li>手机和电脑登录同一账号，电脑保持运行。</li>
         </ul>
       </div>
     </article>
 
-    <article class="card" id="u23" data-cat="connect" data-origin="ai">
+    <article class="card" id="u23" data-cat="agent" data-origin="ai">
       <div class="card-head">
         <div class="num">23</div>
         <div class="titles">
-          <h2>给工作区配聊天 Bot，在聊天软件里派活</h2>
+          <h2>团队任务分发与依赖编排：从 issue 到并行执行</h2>
           <div class="badges">
-            <span class="tag">聊天 Bot</span>
+            <span class="tag">任务编排</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">给工作区配一个 Bot，接入微信、飞书、Telegram 等聊天工具，发消息就能安排任务、收结果。</p>
+      <p class="summary">从需求文档或 issue 清单自动拆成有依赖关系的子任务，分配给多个 Agent 和主机并行推进，阻塞项单独标出并通知你。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">不想每次都打开电脑客户端，希望在聊天软件里直接给 Agent 发消息。</p>
+        <p class="scenario">一次迭代有十几个 issue，其中有些互相依赖，靠人逐个开 Agent 跟踪很费精力。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">给这个工作区配置一个 Bot，接到飞书（或 Telegram），我发消息就能安排任务，完成后在聊天里回复我。</p>
+          <p class="prompt-text">根据这份 issue 列表编排执行：
+1. 先分析依赖关系，生成任务图：哪些能并行、哪些必须等待前序完成；
+2. 对可并行的独立任务分别开 Agent（必要时按模块分到不同 worktree 或主机），在提示词里写清文件范围、验收标准和完成后的汇报格式；
+3. 你负责跟踪子任务状态，前序完成后自动启动依赖任务，冲突或阻塞时停下来统筹；
+4. 不要自动合并，全部完成后按任务分组汇报结果和未解决项。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -1198,43 +1308,50 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>给工作区配置 Bot</span></li>
-            <li><span class="flow-dot">2</span><span>绑定一个聊天渠道</span></li>
-            <li><span class="flow-dot">3</span><span>在聊天里发消息，Bot 转给 Agent 并回报结果</span></li>
+            <li><span class="flow-dot">1</span><span>读 issue 列表并分析依赖</span></li>
+            <li><span class="flow-dot">2</span><span>生成任务图（并行项 / 依赖顺序）</span></li>
+            <li><span class="flow-dot">3</span><span>并行派发独立子任务</span></li>
+            <li><span class="flow-dot">4</span><span>前序完成自动解锁后续任务</span></li>
+            <li><span class="flow-dot">5</span><span>汇总结果和阻塞项等你审</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>每个工作区最多配置一个 Bot。</li>
-            <li>Bot 权限有限，涉及敏感操作仍需要你确认。</li>
+            <li>任务图先给你确认，再大规模派发。</li>
+            <li>写清文件所有权，避免多个 Agent 改同一处。</li>
+            <li>阻塞项集中上报，别让子 Agent 互相等待。</li>
         </ul>
       </div>
     </article>
 
-    <article class="card" id="u24" data-cat="connect" data-origin="ai">
+    <article class="card" id="u24" data-cat="plan" data-origin="ai">
       <div class="card-head">
         <div class="num">24</div>
         <div class="titles">
-          <h2>只分享一个工作区给同事，不用开放整台电脑</h2>
+          <h2>发布后观察期守护：自动盯监控，正常就收工</h2>
           <div class="badges">
-            <span class="tag">分享协作</span>
+            <span class="tag">发布观察期</span>
             <span class="origin ai">AI 补充</span>
           </div>
         </div>
       </div>
-      <p class="summary">把单个工作区或项目分享给指定的人或群组，对方就能进来一起看、一起操作。</p>
+      <p class="summary">发布完成后定时检查错误率、关键接口和日志，观察窗口内正常就自动结束，异常立即通知并带上基线对比。</p>
 
       <div class="blk">
         <div class="label">场景</div>
-        <p class="scenario">想和同事协作某个项目，但不想把电脑上的其他工作区都开放。</p>
+        <p class="scenario">每次上线后都要盯一段时间监控，人工守着浪费时间又怕漏看。</p>
       </div>
 
       <div class="blk">
         <div class="label">你可以这样说</div>
         <div class="bubble">
-          <p class="prompt-text">操作型：在分享设置里选择「工作区」范围，选中要分享的工作区，再指定成员或群组发出邀请。</p>
+          <p class="prompt-text">这次发布后开启 30 分钟观察期，每 5 分钟检查一次：
+1. 检查关键接口状态码、错误率、延迟和核心日志是否有新异常，与发布前 30 分钟基线对比；
+2. 一切在正常范围就继续观察，正常结束就自动关闭任务并给我一句通过结论；
+3. 指标明显恶化或出现新错误就立即停止观察，通知我并附指标对比、相关日志和最近一次部署信息；
+4. 观察期内不要执行回滚或重启等操作，只诊断和报告。</p>
           <button class="copy-btn" type="button">复制提示词</button>
         </div>
       </div>
@@ -1242,24 +1359,26 @@ B. 想换更强的 Agent：当前讨论已经满意，想换另一个更高级�
       <div class="blk">
         <div class="label">发生了什么</div>
         <ol class="flow">
-            <li><span class="flow-dot">1</span><span>选择分享范围（工作区 / 项目 / 整机）</span></li>
-            <li><span class="flow-dot">2</span><span>指定成员或群组</span></li>
-            <li><span class="flow-dot">3</span><span>对方接受邀请后连接进来协作</span></li>
+            <li><span class="flow-dot">1</span><span>发布后启动观察期计划</span></li>
+            <li><span class="flow-dot">2</span><span>每 5 分钟对比基线和日志</span></li>
+            <li><span class="flow-dot">3</span><span>正常：到期自动收工并给结论</span></li>
+            <li><span class="flow-dot">4</span><span>异常：停止观察，通知你并附证据</span></li>
         </ol>
       </div>
 
       <div class="blk">
         <div class="label">关键点</div>
         <ul class="points">
-            <li>分享范围选最小够用的那个。</li>
-            <li>不想继续协作时，可以随时撤销分享授权。</li>
+            <li>写清正常阈值和对比基线，避免主观判断。</li>
+            <li>观察期禁止自动回滚或重启等破坏性操作。</li>
+            <li>到期正常结束，避免任务常驻。</li>
         </ul>
       </div>
     </article>
   </main>
 
   <footer>
-    <p>前 4 条整理自个人日常使用经验，其余 20 条为 AI 补充建议，并非 AIT 官方文档；不同版本的界面与按钮可能略有差异，核心是提示词里的思路。</p>
+    <p>前 4 条整理自个人日常使用经验，其余 20 条为 AI 补充建议（2 个简单款 + 18 个进阶组合用法），并非 AIT 官方文档；不同版本的界面与按钮可能略有差异，核心是提示词里的思路。</p>
   </footer>
 </div>
 
