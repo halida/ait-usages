@@ -28,8 +28,7 @@ const filters = Object.entries(categories)
   )
   .join("\n      ");
 
-const cards = usages
-  .map((u, i) => {
+const renderCard = (u, i) => {
     const num = String(i + 1).padStart(2, "0");
     const originLabel = u.origin === "user" ? "亲测" : "AI 补充";
     const flow = u.flow
@@ -76,8 +75,12 @@ const cards = usages
         </ul>
       </div>
     </article>`;
-  })
-  .join("\n\n    ");
+};
+
+const userUsages = usages.filter((u) => u.origin === "user");
+const aiUsages = usages.filter((u) => u.origin === "ai");
+const userCards = userUsages.map((u, i) => renderCard(u, i)).join("\n\n    ");
+const aiCards = aiUsages.map((u, i) => renderCard(u, userUsages.length + i)).join("\n\n    ");
 
 const html = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -148,6 +151,18 @@ const html = `<!DOCTYPE html>
   .filter-btn:hover { border-color: #cfc7b8; }
   .filter-btn.active { background: #20242a; border-color: #20242a; color: #fff; }
   .filter-btn.active span { color: #cbd5e1; }
+
+  .section-block { margin-top: 10px; }
+  .section-block + .section-block { margin-top: 42px; padding-top: 8px; border-top: 2px dashed #ddd5c5; }
+  .section-head { margin: 8px 0 16px; }
+  .section-head h2 { font-size: 24px; margin: 0 0 3px; letter-spacing: -.01em; }
+  .section-head h2 span {
+    display: inline-block; vertical-align: 2px; margin-left: 6px;
+    font-family: var(--mono); font-size: 13px; font-weight: 700; color: #0f766e;
+    background: #e3f3f0; padding: 2px 9px; border-radius: 999px;
+  }
+  .section-head p { margin: 0; font-size: 14px; color: var(--muted); }
+  #ai-section .section-head h2 span { color: #6b7280; background: #efede7; }
 
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 
@@ -264,9 +279,25 @@ const html = `<!DOCTYPE html>
       ${filters}
   </nav>
 
-  <main class="grid" id="grid">
-    ${cards}
-  </main>
+  <section class="section-block" id="user-section">
+    <div class="section-head">
+      <h2>我的亲测用法 <span>${userUsages.length}</span></h2>
+      <p>来自日常实际使用，已验证有效的 4 个做法。</p>
+    </div>
+    <div class="grid">
+    ${userCards}
+    </div>
+  </section>
+
+  <section class="section-block" id="ai-section">
+    <div class="section-head">
+      <h2>AI 补充的用法 <span>${aiUsages.length}</span></h2>
+      <p>AI 根据 AIT 已有能力补充的 20 个点子：2 个简单入门款 + 18 个进阶复杂组合用法。</p>
+    </div>
+    <div class="grid">
+    ${aiCards}
+    </div>
+  </section>
 
   <footer>
     <p>前 4 条整理自个人日常使用经验，其余 20 条为 AI 补充建议（2 个简单款 + 18 个进阶组合用法），并非 AIT 官方文档；不同版本的界面与按钮可能略有差异，核心是提示词里的思路。</p>
@@ -277,6 +308,7 @@ const html = `<!DOCTYPE html>
   (function () {
     var btns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
     var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.section-block'));
     btns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var f = btn.getAttribute('data-filter');
@@ -284,6 +316,10 @@ const html = `<!DOCTYPE html>
         cards.forEach(function (card) {
           var show = f === 'all' || card.getAttribute('data-cat') === f;
           card.classList.toggle('hidden', !show);
+        });
+        sections.forEach(function (sec) {
+          var visible = sec.querySelectorAll('.card:not(.hidden)').length > 0;
+          sec.classList.toggle('hidden', !visible);
         });
       });
     });
